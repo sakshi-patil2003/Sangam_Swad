@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FiSearch, FiShoppingBag, FiUser, FiMenu, FiX, FiPhone, FiMail, FiHome, FiSend } from 'react-icons/fi';
+import { FiSearch, FiShoppingBag, FiUser, FiMenu, FiX, FiPhone, FiMail, FiHome, FiSend, FiLogOut } from 'react-icons/fi';
+import { useAuth } from '../context/AuthContext';
+import { useCart } from '../context/CartContext';
 
 const Navbar = ({ language = 'english', setLanguage = () => {} }) => {
   const [scrolled, setScrolled] = useState(false);
@@ -15,7 +17,11 @@ const Navbar = ({ language = 'english', setLanguage = () => {} }) => {
     address: '',
     remember: false
   });
+  
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user, logout, isAuthenticated } = useAuth();
+  const { cartCount } = useCart();
 
   const translations = {
     english: {
@@ -23,8 +29,9 @@ const Navbar = ({ language = 'english', setLanguage = () => {} }) => {
       shop: "Shop",
       about: "About",
       contact: "Contact",
-    returns: "Returns Policy", // Added this
+      returns: "Returns Policy",
       login: "Login",
+      logout: "Logout",
       searchPlaceholder: "Search products...",
       mobileNumber: "Mobile Number",
       email: "Email Address",
@@ -37,15 +44,17 @@ const Navbar = ({ language = 'english', setLanguage = () => {} }) => {
       newsletterTitle: "Join Our Newsletter",
       newsletterDesc: "Subscribe to receive updates on new products, special offers, and traditional cooking tips.",
       stayUpdated: "Stay Updated",
-      newsletterOffer: "Get exclusive offers and traditional recipes"
+      newsletterOffer: "Get exclusive offers and traditional recipes",
+      welcome: "Welcome"
     },
     hindi: {
       home: "होम",
       shop: "दुकान",
       about: "हमारे बारे में",
       contact: "संपर्क करें",
-      returns: "वापसी नीति", // Added this
+      returns: "वापसी नीति",
       login: "लॉग इन",
+      logout: "लॉग आउट",
       searchPlaceholder: "उत्पाद खोजें...",
       mobileNumber: "मोबाइल नंबर",
       email: "ईमेल पता",
@@ -58,15 +67,17 @@ const Navbar = ({ language = 'english', setLanguage = () => {} }) => {
       newsletterTitle: "हमारे न्यूज़लेटर से जुड़ें",
       newsletterDesc: "नए उत्पादों, विशेष ऑफ़र और पारंपरिक खाना पकाने की युक्तियों के अपडेट प्राप्त करने के लिए सदस्यता लें।",
       stayUpdated: "अपडेट रहें",
-      newsletterOffer: "विशेष ऑफ़र और पारंपरिक व्यंजनों प्राप्त करें"
+      newsletterOffer: "विशेष ऑफ़र और पारंपरिक व्यंजनों प्राप्त करें",
+      welcome: "स्वागत है"
     },
     marathi: {
       home: "मुख्यपृष्ठ",
       shop: "दुकान",
       about: "आमच्याबद्दल",
       contact: "संपर्क",
-       returns: "रिटर्न पॉलिसी", // Added this
+      returns: "रिटर्न पॉलिसी",
       login: "लॉगिन",
+      logout: "लॉगआउट",
       searchPlaceholder: "उत्पाद शोधा...",
       mobileNumber: "मोबाइल नंबर",
       email: "ईमेल पत्ता",
@@ -79,7 +90,8 @@ const Navbar = ({ language = 'english', setLanguage = () => {} }) => {
       newsletterTitle: "आमच्या न्यूझलेटरमध्ये सामील व्हा",
       newsletterDesc: "नवीन उत्पादने, विशेष ऑफर आणि पारंपारिक स्वयंपाकाच्या टिप्सच्या अद्यतनांसाठी सदस्यता घ्या.",
       stayUpdated: "अद्ययावत रहा",
-      newsletterOffer: "विशेष ऑफर आणि पारंपारिक पाककृती मिळवा"
+      newsletterOffer: "विशेष ऑफर आणि पारंपारिक पाककृती मिळवा",
+      welcome: "स्वागत आहे"
     }
   };
 
@@ -98,7 +110,7 @@ const Navbar = ({ language = 'english', setLanguage = () => {} }) => {
     { name: translations[language].shop, path: '/shop' },
     { name: translations[language].about, path: '/about' },
     { name: translations[language].contact, path: '/contact' },
-     { name: translations[language].returns, path: '/returns-policy' }, // Added this
+    { name: translations[language].returns, path: '/returns-policy' },
   ];
 
   const handleLoginChange = (e) => {
@@ -113,7 +125,45 @@ const Navbar = ({ language = 'english', setLanguage = () => {} }) => {
     e.preventDefault();
     console.log('Login data:', loginData);
     setLoginModalOpen(false);
+    navigate('/login');
   };
+
+  const handleLogout = () => {
+    logout();
+    navigate('/');
+    setMobileMenuOpen(false);
+  };
+// inside Navbar component (replace current language handling)
+const initialLang = () => {
+  // priority: localStorage -> prop -> default 'english'
+  return localStorage.getItem('app_language') || language || 'english';
+};
+
+const [languageState, setLanguageState] = useState(initialLang);
+
+// If parent passes a different `language` prop later, sync it
+useEffect(() => {
+  if (language && language !== languageState) {
+    setLanguageState(language);
+  }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+}, [language]);
+
+// whenever languageState changes, persist and notify parent (if setter provided)
+useEffect(() => {
+  try {
+    localStorage.setItem('app_language', languageState);
+  } catch (e) {
+    // ignore localStorage errors in private mode
+  }
+  if (typeof setLanguage === 'function') {
+    setLanguage(languageState); // optional: keep parent in sync
+  }
+}, [languageState, setLanguage]);
+
+const handleLanguageChange = (value) => {
+  setLanguageState(value);
+};
 
   return (
     <>
@@ -157,14 +207,16 @@ const Navbar = ({ language = 'english', setLanguage = () => {} }) => {
             <div className="hidden lg:flex items-center space-x-6">
               <div className="relative">
                 <select
-                  value={language}
-                  onChange={(e) => setLanguage(e.target.value)}
-                  className="bg-white border border-gray-300 text-gray-800 rounded-full px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
-                >
-                  <option value="english">English</option>
-                  <option value="hindi">हिंदी</option>
-                  <option value="marathi">मराठी</option>
-                </select>
+  value={languageState}
+  onChange={(e) => handleLanguageChange(e.target.value)}
+  aria-label="Select language"
+  className="bg-white border border-gray-300 text-gray-800 rounded-full px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+>
+  <option value="english">English</option>
+  <option value="hindi">हिंदी</option>
+  <option value="marathi">मराठी</option>
+</select>
+
               </div>
               
               <motion.button 
@@ -176,24 +228,44 @@ const Navbar = ({ language = 'english', setLanguage = () => {} }) => {
                 <FiSearch className="w-5 h-5 text-gray-800 hover:text-amber-600 transition" />
               </motion.button>
               
-              <motion.button 
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.95 }}
-                className="p-2 relative"
-              >
-                <FiShoppingBag className="w-5 h-5 text-gray-800 hover:text-amber-600 transition" />
-                <span className="absolute -top-1 -right-1 bg-amber-600 text-xs rounded-full h-5 w-5 flex items-center justify-center font-medium text-white">3</span>
-              </motion.button>
+              <Link to="/cart" className="p-2 relative">
+                <motion.div 
+                  whileHover={{ scale: 1.1 }}
+                  whileTap={{ scale: 0.95 }}
+                >
+                  <FiShoppingBag className="w-5 h-5 text-gray-800 hover:text-amber-600 transition" />
+                  {cartCount > 0 && (
+                    <span className="absolute -top-1 -right-1 bg-amber-600 text-xs rounded-full h-5 w-5 flex items-center justify-center font-medium text-white">
+                      {cartCount}
+                    </span>
+                  )}
+                </motion.div>
+              </Link>
               
-              <motion.button 
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={() => setLoginModalOpen(true)}
-                className="bg-gradient-to-r from-amber-600 to-amber-800 px-6 py-2 rounded-full text-white font-medium shadow-lg hover:shadow-amber-500/30 transition-all flex items-center space-x-2"
-              >
-                <FiUser className="w-4 h-4" />
-                <span>{translations[language].login}</span>
-              </motion.button>
+              {isAuthenticated ? (
+                <div className="flex items-center space-x-4">
+                  <span className="text-amber-700">{translations[language].welcome}, {user?.name}</span>
+                  <motion.button 
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={handleLogout}
+                    className="px-4 py-2 bg-gray-100 text-gray-800 rounded-full hover:bg-gray-200 transition-all flex items-center space-x-2"
+                  >
+                    <FiLogOut className="w-4 h-4" />
+                    <span>{translations[language].logout}</span>
+                  </motion.button>
+                </div>
+              ) : (
+                <motion.button 
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={() => navigate('/login')}
+                  className="bg-gradient-to-r from-amber-600 to-amber-800 px-6 py-2 rounded-full text-white font-medium shadow-lg hover:shadow-amber-500/30 transition-all flex items-center space-x-2"
+                >
+                  <FiUser className="w-4 h-4" />
+                  <span>{translations[language].login}</span>
+                </motion.button>
+              )}
             </div>
 
             {/* Mobile Menu Button */}
@@ -247,16 +319,35 @@ const Navbar = ({ language = 'english', setLanguage = () => {} }) => {
                   <button className="p-2" onClick={() => setSearchOpen(true)}>
                     <FiSearch className="w-5 h-5 text-gray-800 hover:text-amber-600 transition" />
                   </button>
-                  <button className="p-2 relative">
+                  <Link to="/cart" className="p-2 relative">
                     <FiShoppingBag className="w-5 h-5 text-gray-800 hover:text-amber-600 transition" />
-                    <span className="absolute -top-1 -right-1 bg-amber-600 text-xs rounded-full h-5 w-5 flex items-center justify-center font-medium text-white">3</span>
-                  </button>
-                  <button 
-                    onClick={() => setLoginModalOpen(true)}
-                    className="bg-gradient-to-r from-amber-600 to-amber-800 px-6 py-2 rounded-full text-white font-medium"
-                  >
-                    {translations[language].login}
-                  </button>
+                    {cartCount > 0 && (
+                      <span className="absolute -top-1 -right-1 bg-amber-600 text-xs rounded-full h-5 w-5 flex items-center justify-center font-medium text-white">
+                        {cartCount}
+                      </span>
+                    )}
+                  </Link>
+                  {isAuthenticated ? (
+                    <div className="flex items-center space-x-4">
+                      <span className="text-amber-700 text-sm">{translations[language].welcome}, {user?.name}</span>
+                      <button 
+                        onClick={handleLogout}
+                        className="px-4 py-2 bg-gray-100 text-gray-800 rounded-full hover:bg-gray-200 text-sm"
+                      >
+                        {translations[language].logout}
+                      </button>
+                    </div>
+                  ) : (
+                    <button 
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        navigate('/login');
+                      }}
+                      className="bg-gradient-to-r from-amber-600 to-amber-800 px-6 py-2 rounded-full text-white font-medium text-sm"
+                    >
+                      {translations[language].login}
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
@@ -392,9 +483,6 @@ const Navbar = ({ language = 'english', setLanguage = () => {} }) => {
           </div>
         )}
       </AnimatePresence>
-
-      
-      
     </>
   );
 };

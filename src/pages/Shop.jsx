@@ -1,120 +1,140 @@
 import React, { useState, useEffect } from 'react';
-import Navbar from '../components/Navbar';
-import Footer from '../components/Footer';
+import { useNavigate } from 'react-router-dom';
 import ProductCard from '../components/ProductCard';
-import { FiSearch, FiFilter, FiX, FiStar, FiShoppingBag, FiChevronDown } from 'react-icons/fi';
-import { motion, AnimatePresence } from 'framer-motion'; // Make sure this line exists
+import { FiSearch, FiFilter, FiX, FiStar, FiChevronDown, FiLoader } from 'react-icons/fi';
+import { motion, AnimatePresence } from 'framer-motion';
 
-// Sample product data
-const allProducts = [
-  {
-    id: 1,
-    name: "Ragi Papad",
-    category: "papads",
-    price: 120,
-    weight: "200g",
-    image: "/products/ragi-papad.jpg",
-    description: "Healthy and crispy ragi papads made with traditional recipe",
-    isBestSeller: true
-  },
-  {
-    id: 2,
-    name: "Masala Papad",
-    category: "papads",
-    price: 110,
-    weight: "200g",
-    image: "/products/masala-papad.jpg",
-    description: "Spicy and flavorful masala papads with authentic spices",
-    isNew: true
-  },
-  {
-    id: 3,
-    name: "Sabudana Papad",
-    category: "papads",
-    price: 130,
-    weight: "200g",
-    image: "/products/sabudana-papad.jpg",
-    description: "Light and crunchy sabudana papads perfect for fasting",
-    isBestSeller: true
-  },
-  {
-    id: 4,
-    name: "Rice Chakli",
-    category: "chaklis",
-    price: 150,
-    weight: "250g",
-    image: "/products/rice-chakli.jpg",
-    description: "Traditional rice flour chaklis with perfect crispness"
-  },
-  {
-    id: 5,
-    name: "Mixed Chakli",
-    category: "chaklis",
-    price: 160,
-    weight: "250g",
-    image: "/products/mixed-chakli.jpg",
-    description: "Flavorful mix of different chakli varieties"
-  },
-  {
-    id: 6,
-    name: "Kurdai",
-    category: "kurdai",
-    price: 140,
-    weight: "200g",
-    image: "/products/kurdai.jpg",
-    description: "Crunchy kurdai made with authentic Maharashtrian recipe"
-  },
-  {
-    id: 7,
-    name: "Spicy Chiwda",
-    category: "snacks",
-    price: 100,
-    weight: "150g",
-    image: "/products/chiwda.jpg",
-    description: "Traditional Maharashtrian spicy chiwda mix"
-  },
-  {
-    id: 8,
-    name: "Sweet Shakkarpara",
-    category: "snacks",
-    price: 90,
-    weight: "150g",
-    image: "/products/shakkarpara.jpg",
-    description: "Sweet and crispy shakkarpara for tea time"
-  }
-];
-
-const Shop = () => {
+const Shop = ({ language }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filters, setFilters] = useState({
     category: 'all',
     priceMin: 0,
-    priceMax: 200,
+    priceMax: 1000,
     sortBy: 'featured'
   });
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
+  const [categories, setCategories] = useState([]);
+  const [allProducts, setAllProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const navigate = useNavigate();
+
+  const API_URL = 'http://localhost:8080/api/categories/CategoryWithProducts';
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    fetchCategoriesWithProducts();
   }, []);
 
-  const categories = ['all', ...new Set(allProducts.map(p => p.category))];
+  const fetchCategoriesWithProducts = async () => {
+    setLoading(true);
+    try {
+      const response = await fetch(API_URL);
+      if (response.ok) {
+        const data = await response.json();
+        const transformedCategories = data.map(category => ({
+          id: category.categoryName.toLowerCase().replace(/\s+/g, '-'),
+          name: category.categoryName,
+          description: category.description
+        }));
+        const extractedProducts = data.flatMap(category =>
+          category.products.map(product => ({
+            id: product.productNameEn.toLowerCase().replace(/\s+/g, '-'),
+            name: {
+              english: product.productNameEn,
+              hindi: product.productNameEn,
+              marathi: product.productNameMr
+            },
+            description: {
+              english: product.descriptionEn,
+              hindi: product.descriptionEn,
+              marathi: product.descriptionMr
+            },
+            price: product.price,
+            image: product.imageUrl,
+            category: category.categoryName.toLowerCase().replace(/\s+/g, '-'),
+            rating: 4.5,
+            reviewCount: Math.floor(Math.random() * 50) + 10
+          }))
+        );
+        setCategories([{ id: 'all', name: 'All Categories' }, ...transformedCategories]);
+        setAllProducts(extractedProducts);
+      } else {
+        throw new Error('Failed to fetch data');
+      }
+    } catch (error) {
+      setError('Network error. Please try again.');
+      console.error('Error fetching data:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Add language translations for UI elements
+  const translations = {
+    english: {
+      searchPlaceholder: "Search our traditional snacks...",
+      featured: "Featured",
+      priceAsc: "Price: Low to High",
+      priceDesc: "Price: High to Low",
+      rating: "Highest Rated",
+      categories: "Categories",
+      priceRange: "Price Range",
+      customerFavorites: "Customer Favorites",
+      noProducts: "No products found",
+      noProductsDesc: "We couldn't find any products matching your criteria. Try adjusting your filters.",
+      resetFilters: "Reset Filters",
+      filters: "Filters",
+      applyFilters: "Apply Filters",
+      min: "Min",
+      max: "Max"
+    },
+    hindi: {
+      searchPlaceholder: "हमारे पारंपरिक नाश्ते खोजें...",
+      featured: "फीचर्ड",
+      priceAsc: "कीमत: कम से उच्च",
+      priceDesc: "कीमत: उच्च से कम",
+      rating: "उच्चतम रेटेड",
+      categories: "श्रेणियाँ",
+      priceRange: "मूल्य सीमा",
+      customerFavorites: "ग्राहक पसंदीदा",
+      noProducts: "कोई उत्पाद नहीं मिला",
+      noProductsDesc: "हमें आपकी कसौटी से मेल खाने वाला कोई उत्पाद नहीं मिला। अपने फ़िल्टर समायोजित करने का प्रयास करें।",
+      resetFilters: "फ़िल्टर रीसेट करें",
+      filters: "फिल्टर",
+      applyFilters: "फिल्टर लागू करें",
+      min: "न्यूनतम",
+      max: "अधिकतम"
+    },
+    marathi: {
+      searchPlaceholder: "आमचे पारंपरिक नाश्ते शोधा...",
+      featured: "फीचर्ड",
+      priceAsc: "किंमत: कमी ते जास्त",
+      priceDesc: "किंमत: जास्त ते कमी",
+      rating: "सर्वोच्च रेटिंग",
+      categories: "श्रेण्या",
+      priceRange: "किंमत श्रेणी",
+      customerFavorites: "ग्राहक आवडी",
+      noProducts: "उत्पादने आढळली नाहीत",
+      noProductsDesc: "आपल्या निकषांशी जुळणारी कोणतीही उत्पादने आम्हाला सापडली नाहीत. आपले फिल्टर समायोजित करण्याचा प्रयत्न करा.",
+      resetFilters: "फिल्टर रीसेट करा",
+      filters: "फिल्टर",
+      applyFilters: "फिल्टर लागू करा",
+      min: "किमान",
+      max: "कमाल"
+    }
+  };
+
   const sortOptions = [
-    { value: 'featured', label: 'Featured' },
-    { value: 'price-asc', label: 'Price: Low to High' },
-    { value: 'price-desc', label: 'Price: High to Low' },
-    { value: 'rating', label: 'Highest Rated' }
+    { value: 'featured', label: translations[language].featured },
+    { value: 'price-asc', label: translations[language].priceAsc },
+    { value: 'price-desc', label: translations[language].priceDesc },
+    { value: 'rating', label: translations[language].rating }
   ];
 
   const filteredProducts = allProducts
     .filter(product => {
-      const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
-                          product.description.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = product.name[language].toLowerCase().includes(searchTerm.toLowerCase()) || 
+                          product.description[language].toLowerCase().includes(searchTerm.toLowerCase());
       const matchesCategory = filters.category === 'all' || product.category === filters.category;
       const matchesPrice = product.price >= filters.priceMin && product.price <= filters.priceMax;
       return matchesSearch && matchesCategory && matchesPrice;
@@ -124,28 +144,25 @@ const Shop = () => {
         case 'price-asc': return a.price - b.price;
         case 'price-desc': return b.price - a.price;
         case 'rating': return (b.rating || 0) - (a.rating || 0);
-        default: return a.id - b.id; // Default sorting
+        default: return a.id.localeCompare(b.id);
       }
     });
 
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-amber-50">
+        <div className="flex items-center justify-center min-h-screen">
+          <div className="text-center">
+            <FiLoader className="w-12 h-12 text-amber-600 animate-spin mx-auto mb-4" />
+            <p className="text-amber-800">Loading products...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-amber-50">
-      <Navbar />
-      
-      {/* Floating cart button */}
-      <motion.button
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
-        className={`fixed right-6 bottom-6 z-30 bg-amber-600 text-white p-4 rounded-full shadow-lg flex items-center justify-center transition-all duration-300 ${isScrolled ? 'w-16 h-16' : 'w-20 h-20'}`}
-      >
-        <FiShoppingBag className="text-xl" />
-        {isScrolled && (
-          <span className="absolute -top-1 -right-1 bg-amber-800 text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center">
-            3
-          </span>
-        )}
-      </motion.button>
-
       <main>
         {/* Hero Section with Parallax Effect */}
         <div className="relative h-96 overflow-hidden">
@@ -161,7 +178,7 @@ const Shop = () => {
               transition={{ duration: 0.8 }}
               className="text-5xl font-serif font-bold text-white mb-4 drop-shadow-lg"
             >
-              Ramseva Shop
+              Annapurna Shop
             </motion.h1>
             <motion.p 
               initial={{ opacity: 0, y: 20 }}
@@ -176,6 +193,12 @@ const Shop = () => {
 
         {/* Main Content */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 -mt-16 relative z-10">
+          {error && (
+            <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-6">
+              {error}
+            </div>
+          )}
+
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -190,7 +213,7 @@ const Shop = () => {
                 </div>
                 <input
                   type="text"
-                  placeholder="Search our traditional snacks..."
+                  placeholder={translations[language].searchPlaceholder}
                   className="block w-full pl-12 pr-4 py-3 border border-amber-200 rounded-lg leading-5 bg-white placeholder-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 text-amber-800 transition-all duration-200"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
@@ -203,7 +226,7 @@ const Shop = () => {
                   className="lg:hidden flex items-center space-x-2 px-4 py-2.5 bg-amber-100 hover:bg-amber-200 text-amber-800 rounded-lg transition-colors duration-200"
                 >
                   <FiFilter className="text-lg" />
-                  <span>Filters</span>
+                  <span>{translations[language].filters}</span>
                 </button>
                 
                 <div className="relative">
@@ -224,7 +247,7 @@ const Shop = () => {
             </div>
 
             {/* Active Filters */}
-            {(filters.category !== 'all' || filters.priceMax < 200) && (
+            {(filters.category !== 'all' || filters.priceMax < 1000) && (
               <div className="mt-4 flex flex-wrap gap-2">
                 {filters.category !== 'all' && (
                   <motion.div
@@ -232,7 +255,9 @@ const Shop = () => {
                     animate={{ opacity: 1, scale: 1 }}
                     className="flex items-center bg-amber-100 text-amber-800 px-3 py-1.5 rounded-full text-sm"
                   >
-                    <span className="capitalize">{filters.category}</span>
+                    <span className="capitalize">
+                      {categories.find(cat => cat.id === filters.category)?.name || filters.category}
+                    </span>
                     <button 
                       onClick={() => setFilters({...filters, category: 'all'})}
                       className="ml-2 text-amber-600 hover:text-amber-800"
@@ -241,7 +266,7 @@ const Shop = () => {
                     </button>
                   </motion.div>
                 )}
-                {filters.priceMax < 200 && (
+                {filters.priceMax < 1000 && (
                   <motion.div
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
@@ -249,7 +274,7 @@ const Shop = () => {
                   >
                     <span>Under ₹{filters.priceMax}</span>
                     <button 
-                      onClick={() => setFilters({...filters, priceMax: 200})}
+                      onClick={() => setFilters({...filters, priceMax: 1000})}
                       className="ml-2 text-amber-600 hover:text-amber-800"
                     >
                       <FiX size={16} />
@@ -265,15 +290,17 @@ const Shop = () => {
             <div className="hidden lg:block">
               <div className="sticky top-6 space-y-8">
                 <div className="bg-white rounded-xl shadow-md p-6">
-                  <h3 className="text-lg font-serif font-medium text-amber-900 mb-4 pb-2 border-b border-amber-100">Categories</h3>
+                  <h3 className="text-lg font-serif font-medium text-amber-900 mb-4 pb-2 border-b border-amber-100">{translations[language].categories}</h3>
                   <div className="space-y-3">
                     {categories.map((category) => (
-                      <div key={category} className="flex items-center">
+                      <div key={category.id} className="flex items-center">
                         <button
-                          onClick={() => setFilters({...filters, category})}
-                          className={`w-full text-left px-3 py-2 rounded-md transition-colors duration-200 ${filters.category === category ? 'bg-amber-100 text-amber-800 font-medium' : 'text-gray-700 hover:bg-amber-50'}`}
+                          onClick={() => setFilters({...filters, category: category.id})}
+                          className={`w-full text-left px-3 py-2 rounded-md transition-colors duration-200 ${
+                            filters.category === category.id ? 'bg-amber-100 text-amber-800 font-medium' : 'text-gray-700 hover:bg-amber-50'
+                          }`}
                         >
-                          <span className="capitalize">{category}</span>
+                          <span className="capitalize">{category.name}</span>
                         </button>
                       </div>
                     ))}
@@ -281,7 +308,7 @@ const Shop = () => {
                 </div>
 
                 <div className="bg-white rounded-xl shadow-md p-6">
-                  <h3 className="text-lg font-serif font-medium text-amber-900 mb-4 pb-2 border-b border-amber-100">Price Range</h3>
+                  <h3 className="text-lg font-serif font-medium text-amber-900 mb-4 pb-2 border-b border-amber-100">{translations[language].priceRange}</h3>
                   <div className="space-y-4">
                     <div className="flex justify-between text-sm text-amber-700">
                       <span>₹{filters.priceMin}</span>
@@ -290,20 +317,20 @@ const Shop = () => {
                     <input
                       type="range"
                       min="0"
-                      max="200"
+                      max="1000"
                       value={filters.priceMax}
-                      onChange={(e) => setFilters({...filters, priceMax: e.target.value})}
+                      onChange={(e) => setFilters({...filters, priceMax: parseInt(e.target.value)})}
                       className="w-full h-1.5 bg-amber-200 rounded-full appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-amber-600"
                     />
                     <div className="flex justify-between text-xs text-amber-600">
-                      <span>Min</span>
-                      <span>Max</span>
+                      <span>{translations[language].min}</span>
+                      <span>{translations[language].max}</span>
                     </div>
                   </div>
                 </div>
 
                 <div className="bg-white rounded-xl shadow-md p-6">
-                  <h3 className="text-lg font-serif font-medium text-amber-900 mb-4 pb-2 border-b border-amber-100">Customer Favorites</h3>
+                  <h3 className="text-lg font-serif font-medium text-amber-900 mb-4 pb-2 border-b border-amber-100">{translations[language].customerFavorites}</h3>
                   <div className="space-y-4">
                     {allProducts
                       .filter(p => p.rating >= 4.5)
@@ -313,20 +340,23 @@ const Shop = () => {
                           <div className="w-16 h-16 rounded-lg overflow-hidden border border-amber-100">
                             <img 
                               src={product.image} 
-                              alt={product.name}
+                              alt={product.name[language]}
                               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                              onError={(e) => {
+                                e.target.src = '/products/placeholder.jpg';
+                              }}
                             />
                           </div>
                           <div>
-                            <h4 className="text-sm font-medium text-amber-900 group-hover:text-amber-700 transition-colors">{product.name}</h4>
+                            <h4 className="text-sm font-medium text-amber-900 group-hover:text-amber-700 transition-colors">{product.name[language]}</h4>
                             <div className="flex items-center mt-1">
                               {[...Array(5)].map((_, i) => (
                                 <FiStar 
                                   key={i} 
-                                  className={`w-3 h-3 ${i < Math.floor(product.rating) ? 'fill-amber-400 text-amber-400' : 'text-amber-200'}`}
+                                  className={`w-3 h-3 ${i < Math.floor(product.rating || 0) ? 'fill-amber-400 text-amber-400' : 'text-amber-200'}`}
                                 />
                               ))}
-                              <span className="text-xs text-amber-600 ml-1">({product.reviewCount})</span>
+                              <span className="text-xs text-amber-600 ml-1">({product.reviewCount || 0})</span>
                             </div>
                             <p className="text-sm font-medium text-amber-800 mt-1">₹{product.price}</p>
                           </div>
@@ -354,7 +384,13 @@ const Shop = () => {
                         exit={{ opacity: 0, scale: 0.9 }}
                         transition={{ duration: 0.3 }}
                       >
-                        <ProductCard product={product} />
+                        <ProductCard 
+                          product={{
+                            ...product,
+                            name: product.name[language],
+                            description: product.description[language]
+                          }} 
+                        />
                       </motion.div>
                     ))}
                   </AnimatePresence>
@@ -369,9 +405,9 @@ const Shop = () => {
                     <div className="w-24 h-24 mx-auto bg-amber-100 rounded-full flex items-center justify-center mb-6">
                       <FiSearch className="text-amber-500 text-3xl" />
                     </div>
-                    <h3 className="text-xl font-serif font-medium text-amber-900 mb-2">No products found</h3>
+                    <h3 className="text-xl font-serif font-medium text-amber-900 mb-2">{translations[language].noProducts}</h3>
                     <p className="text-amber-700 mb-6">
-                      We couldn't find any products matching your criteria. Try adjusting your filters.
+                      {translations[language].noProductsDesc}
                     </p>
                     <button
                       onClick={() => {
@@ -379,13 +415,13 @@ const Shop = () => {
                         setFilters({
                           category: 'all',
                           priceMin: 0,
-                          priceMax: 200,
+                          priceMax: 1000,
                           sortBy: 'featured'
                         });
                       }}
                       className="px-6 py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg transition-colors duration-200"
                     >
-                      Reset Filters
+                      {translations[language].resetFilters}
                     </button>
                   </div>
                 </motion.div>
@@ -416,7 +452,7 @@ const Shop = () => {
             >
               <div className="p-6">
                 <div className="flex items-center justify-between mb-6">
-                  <h2 className="text-xl font-serif font-medium text-amber-900">Filters</h2>
+                  <h2 className="text-xl font-serif font-medium text-amber-900">{translations[language].filters}</h2>
                   <button
                     onClick={() => setMobileFiltersOpen(false)}
                     className="p-1 rounded-md hover:bg-amber-50 text-gray-500 hover:text-amber-700"
@@ -427,15 +463,20 @@ const Shop = () => {
 
                 <div className="space-y-8">
                   <div>
-                    <h3 className="text-lg font-medium text-amber-900 mb-4 pb-2 border-b border-amber-100">Categories</h3>
+                    <h3 className="text-lg font-medium text-amber-900 mb-4 pb-2 border-b border-amber-100">{translations[language].categories}</h3>
                     <div className="space-y-3">
                       {categories.map((category) => (
-                        <div key={category} className="flex items-center">
+                        <div key={category.id} className="flex items-center">
                           <button
-                            onClick={() => setFilters({...filters, category})}
-                            className={`w-full text-left px-3 py-2 rounded-md transition-colors duration-200 ${filters.category === category ? 'bg-amber-100 text-amber-800 font-medium' : 'text-gray-700 hover:bg-amber-50'}`}
+                            onClick={() => {
+                              setFilters({...filters, category: category.id});
+                              setMobileFiltersOpen(false);
+                            }}
+                            className={`w-full text-left px-3 py-2 rounded-md transition-colors duration-200 ${
+                              filters.category === category.id ? 'bg-amber-100 text-amber-800 font-medium' : 'text-gray-700 hover:bg-amber-50'
+                            }`}
                           >
-                            <span className="capitalize">{category}</span>
+                            <span className="capitalize">{category.name}</span>
                           </button>
                         </div>
                       ))}
@@ -443,7 +484,7 @@ const Shop = () => {
                   </div>
 
                   <div>
-                    <h3 className="text-lg font-medium text-amber-900 mb-4 pb-2 border-b border-amber-100">Price Range</h3>
+                    <h3 className="text-lg font-medium text-amber-900 mb-4 pb-2 border-b border-amber-100">{translations[language].priceRange}</h3>
                     <div className="space-y-4">
                       <div className="flex justify-between text-sm text-amber-700">
                         <span>₹{filters.priceMin}</span>
@@ -452,14 +493,14 @@ const Shop = () => {
                       <input
                         type="range"
                         min="0"
-                        max="200"
+                        max="1000"
                         value={filters.priceMax}
-                        onChange={(e) => setFilters({...filters, priceMax: e.target.value})}
+                        onChange={(e) => setFilters({...filters, priceMax: parseInt(e.target.value)})}
                         className="w-full h-1.5 bg-amber-200 rounded-full appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-amber-600"
                       />
                       <div className="flex justify-between text-xs text-amber-600">
-                        <span>Min</span>
-                        <span>Max</span>
+                        <span>{translations[language].min}</span>
+                        <span>{translations[language].max}</span>
                       </div>
                     </div>
                   </div>
@@ -468,7 +509,7 @@ const Shop = () => {
                     onClick={() => setMobileFiltersOpen(false)}
                     className="w-full py-3 bg-amber-600 hover:bg-amber-700 text-white rounded-lg font-medium transition-colors duration-200"
                   >
-                    Apply Filters
+                    {translations[language].applyFilters}
                   </button>
                 </div>
               </div>
@@ -476,8 +517,6 @@ const Shop = () => {
           </>
         )}
       </AnimatePresence>
-
-      <Footer />
     </div>
   );
 };

@@ -1,7 +1,8 @@
 import React from 'react';
 import { useCart } from '../context/CartContext';
-import { FiTrash2, FiChevronLeft, FiShoppingCart } from 'react-icons/fi';
-import { Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { FiTrash2, FiChevronLeft, FiShoppingCart, FiLogIn } from 'react-icons/fi';
+import { Link, useNavigate } from 'react-router-dom';
 
 const CartPage = () => {
   const {
@@ -10,8 +11,20 @@ const CartPage = () => {
     updateQuantity,
     cartTotal,
     cartCount,
-    clearCart
+    clearCart,
+    isAuthenticated
   } = useCart();
+  
+  const { user } = useAuth();
+  const navigate = useNavigate();
+
+const handleCheckout = () => {
+  if (!isAuthenticated) {
+    navigate('/login', { state: { from: '/checkout' } });
+  } else {
+    navigate('/checkout');
+  }
+};
 
   return (
     <div className="container mx-auto py-8 px-4">
@@ -36,6 +49,14 @@ const CartPage = () => {
           </div>
         ) : (
           <>
+            {!isAuthenticated && (
+              <div className="bg-amber-100 border border-amber-300 p-4 rounded mb-6">
+                <p className="text-amber-800">
+                  You're shopping as a guest. <Link to="/login" className="font-medium underline">Login or register</Link> to save your cart and checkout.
+                </p>
+              </div>
+            )}
+            
             <div className="divide-y divide-gray-200">
               {cartItems.map(item => (
                 <div key={item.id} className="py-6 flex flex-col sm:flex-row">
@@ -92,12 +113,12 @@ const CartPage = () => {
                   <p className="text-2xl font-bold">₹{cartTotal.toFixed(2)}</p>
                 </div>
               </div>
-              <Link 
-                to="/checkout"
+              <button
+                onClick={handleCheckout}
                 className="block w-full py-3 bg-amber-500 text-white text-center rounded hover:bg-amber-600 font-medium"
               >
-                Proceed to Checkout
-              </Link>
+                {isAuthenticated ? 'Proceed to Checkout' : 'Login to Checkout'}
+              </button>
             </div>
           </>
         )}

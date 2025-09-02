@@ -209,8 +209,6 @@ const Home = () => {
 
   return (
     <div className="min-h-screen bg-white">
-      <Navbar />
-      
       {/* Hero Section */}
       <section className="relative h-screen flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0 bg-[url('/images/hero-bg.jpg')] bg-cover bg-center transform scale-105"></div>
@@ -568,22 +566,8 @@ const Home = () => {
           </div>
         </div>
       </section>
-
-      {/* Floating Cart Button */}
-      <motion.button
-        whileHover={{ scale: 1.1 }}
-        whileTap={{ scale: 0.95 }}
-        className="fixed right-6 bottom-6 z-30 bg-amber-600 text-white p-4 rounded-full shadow-xl flex items-center justify-center"
-      >
-        <FiShoppingBag className="text-xl" />
-        <span className="absolute -top-1 -right-1 bg-amber-800 text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center">
-          0
-        </span>
-      </motion.button>
-
       <Testimonials />
       <Newsletter />
-      <Footer />
     </div>
   );
 };

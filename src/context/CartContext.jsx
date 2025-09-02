@@ -1,18 +1,51 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
+import { useAuth } from './AuthContext';
 
 // Create the context
 const CartContext = createContext();
 
 // Create the provider component
 export const CartProvider = ({ children }) => {
-  const [cartItems, setCartItems] = useState(() => {
-    const savedCart = localStorage.getItem('cart');
-    return savedCart ? JSON.parse(savedCart) : [];
-  });
+  const { user, isAuthenticated } = useAuth();
+  const [cartItems, setCartItems] = useState([]);
 
+  // Load cart from localStorage when user changes
   useEffect(() => {
-    localStorage.setItem('cart', JSON.stringify(cartItems));
-  }, [cartItems]);
+    if (isAuthenticated && user) {
+      // Load user-specific cart from localStorage
+      const userCartKey = `cart_${user.id}`;
+      const savedCart = localStorage.getItem(userCartKey);
+      
+      // If user has a saved cart, use it, otherwise check for guest cart
+      if (savedCart) {
+        setCartItems(JSON.parse(savedCart));
+      } else {
+        // Check if there's a guest cart and migrate it to user cart
+        const guestCart = localStorage.getItem('guest_cart');
+        if (guestCart) {
+          setCartItems(JSON.parse(guestCart));
+          localStorage.setItem(userCartKey, guestCart);
+          localStorage.removeItem('guest_cart');
+        }
+      }
+    } else {
+      // Load guest cart if not authenticated
+      const guestCart = localStorage.getItem('guest_cart');
+      setCartItems(guestCart ? JSON.parse(guestCart) : []);
+    }
+  }, [user, isAuthenticated]);
+
+  // Save cart to localStorage when cartItems change
+  useEffect(() => {
+    if (isAuthenticated && user) {
+      // Save user-specific cart to localStorage
+      const userCartKey = `cart_${user.id}`;
+      localStorage.setItem(userCartKey, JSON.stringify(cartItems));
+    } else {
+      // Save to guest cart if not authenticated
+      localStorage.setItem('guest_cart', JSON.stringify(cartItems));
+    }
+  }, [cartItems, user, isAuthenticated]);
 
   const addToCart = (product, quantity = 1) => {
     setCartItems((prevItems) => {
@@ -26,6 +59,8 @@ export const CartProvider = ({ children }) => {
       }
       return [...prevItems, { ...product, quantity }];
     });
+    
+    return { success: true };
   };
 
   const removeFromCart = (productId) => {
@@ -63,7 +98,8 @@ export const CartProvider = ({ children }) => {
         updateQuantity,
         clearCart,
         cartTotal,
-        cartCount
+        cartCount,
+        isAuthenticated
       }}
     >
       {children}
