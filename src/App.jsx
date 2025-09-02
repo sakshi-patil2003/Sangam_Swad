@@ -38,7 +38,7 @@ function App() {
             <Navbar language={language} setLanguage={setLanguage} />
             <main className="flex-grow">
               <Routes>
-                <Route path="/" element={<Home />} />
+                <Route path="/Home" element={<Home />} />
                 <Route path="/shop" element={<Shop language={language} />} />
                 <Route path="/category/:categoryId" element={<Category />} />
                 <Route path="/product/:productId" element={<ProductDetail />} />

@@ -412,20 +412,6 @@ const handleLogin = async (e) => {
                 />
               </div>
 
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <FiHome className="h-5 w-5 text-amber-500" />
-                </div>
-                <input
-                  name="address"
-                  type="text"
-                  required
-                  className="appearance-none rounded-lg relative block w-full pl-10 pr-3 py-3 border border-amber-200 placeholder-amber-400 text-amber-900 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
-                  placeholder="Delivery Address"
-                  value={formData.address}
-                  onChange={handleChange}
-                />
-              </div>
             </>
           )}
 
