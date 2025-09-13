@@ -41,7 +41,7 @@ const handleLogin = async (e) => {
 
   try {
     const result = await login({
-      loginId: formData.email,
+       loginId: formData.identifier,
       password: formData.password
     });
 
@@ -370,14 +370,15 @@ const handleLogin = async (e) => {
               <FiMail className="h-5 w-5 text-amber-500" />
             </div>
             <input
-              name="email"
-              type="email"
-              required
-              className="appearance-none rounded-lg relative block w-full pl-10 pr-3 py-3 border border-amber-200 placeholder-amber-400 text-amber-900 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
-              placeholder="Email address"
-              value={formData.email}
-              onChange={handleChange}
-            />
+  name="identifier"
+  type="text"
+  required
+  className="appearance-none rounded-lg relative block w-full pl-10 pr-3 py-3 border border-amber-200 placeholder-amber-400 text-amber-900 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+  placeholder="Email, Username or Mobile"
+  value={formData.identifier}
+  onChange={handleChange}
+/>
+
           </div>
 
           <div className="relative">

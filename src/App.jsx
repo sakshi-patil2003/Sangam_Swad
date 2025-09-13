@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { CartProvider } from "./context/CartContext";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import Home from "./pages/Home";
@@ -16,14 +16,29 @@ import CartPage from "./pages/CartPage";
 import Checkout from "./pages/Checkout";
 import Login from "./components/Login";
 
-// --- Protected Route Wrapper ---
+// --- Protected Route ---
 const ProtectedRoute = ({ children }) => {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, loading } = useAuth();
+
+  if (loading) return <div>Loading...</div>; // jab tak auth check ho raha hai
   return isAuthenticated ? children : <Navigate to="/login" replace />;
 };
 
+function Layout({ language, setLanguage, children }) {
+  const location = useLocation();
+  const hideLayout = location.pathname === "/login"; // login pe navbar/footer hide
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      {!hideLayout && <Navbar language={language} setLanguage={setLanguage} />}
+      <main className="flex-grow">{children}</main>
+      {!hideLayout && <Footer />}
+      {!hideLayout && <FloatingCartButton />}
+    </div>
+  );
+}
+
 function App() {
-  // Language state persisted to localStorage
   const [language, setLanguage] = useState(() => localStorage.getItem("app_language") || "english");
 
   useEffect(() => {
@@ -34,39 +49,36 @@ function App() {
     <AuthProvider>
       <CartProvider>
         <Router>
-          <div className="min-h-screen flex flex-col">
-            <Navbar language={language} setLanguage={setLanguage} />
-            <main className="flex-grow">
-              <Routes>
-                <Route path="/Home" element={<Home />} />
-                <Route path="/shop" element={<Shop language={language} />} />
-                <Route path="/category/:categoryId" element={<Category />} />
-                <Route path="/product/:productId" element={<ProductDetail />} />
-                <Route path="/about" element={<About />} />
-                <Route path="/contact" element={<Contact />} />
-                <Route path="/returns-policy" element={<ReturnsPolicy />} />
-                <Route
-                  path="/cart"
-                  element={
-                    <ProtectedRoute>
-                      <CartPage />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/checkout"
-                  element={
-                    <ProtectedRoute>
-                      <Checkout />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route path="/login" element={<Login />} />
-              </Routes>
-            </main>
-            <Footer />
-            <FloatingCartButton />
-          </div>
+          <Layout language={language} setLanguage={setLanguage}>
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/home" element={<Home />} />
+              <Route path="/shop" element={<Shop language={language} />} />
+              <Route path="/category/:categoryId" element={<Category />} />
+              <Route path="/product/:productId" element={<ProductDetail />} />
+              <Route path="/about" element={<About />} />
+              <Route path="/contact" element={<Contact />} />
+              <Route path="/returns-policy" element={<ReturnsPolicy />} />
+              <Route
+                path="/cart"
+                element={
+                  <ProtectedRoute>
+                    <CartPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/checkout"
+                element={
+                  <ProtectedRoute>
+                    <Checkout />
+                  </ProtectedRoute>
+                }
+              />
+              <Route path="/login" element={<Login />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Layout>
         </Router>
       </CartProvider>
     </AuthProvider>

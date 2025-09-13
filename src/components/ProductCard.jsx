@@ -7,8 +7,8 @@ const ProductCard = ({ product }) => {
 
   const handleAddToCart = () => {
     addToCart(product, 1);
-    // You can show a success message here if needed
   };
+
 
   return (
     <div className="border rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-shadow">
