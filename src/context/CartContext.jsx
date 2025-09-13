@@ -15,7 +15,7 @@ export const CartProvider = ({ children }) => {
     if (!user?.email) return;
     setLoading(true);
     try {
-      const res = await fetch("http://localhost:8080/api/bucket/items", {
+      const res = await fetch("https://git-sts-web-deep.onrender.com/api/bucket/items", {
         headers: { email: user.email }
       });
       const data = await res.json();
@@ -55,7 +55,7 @@ export const CartProvider = ({ children }) => {
 
       if (!user?.email) return;
       try {
-        await fetch("http://localhost:8080/api/bucket/add", {
+        await fetch("https://git-sts-web-deep.onrender.com/api/bucket/add", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify([{
@@ -77,7 +77,7 @@ export const CartProvider = ({ children }) => {
   const removeFromCart = async (bucketItemId) => {
     if (!bucketItemId) return;
     try {
-      const res = await fetch(`http://localhost:8080/api/bucket/item/${bucketItemId}`, {
+      const res = await fetch(`https://git-sts-web-deep.onrender.com/api/bucket/item/${bucketItemId}`, {
         method: "DELETE",
         headers: { "Content-Type": "application/json", email: user.email }
       });
@@ -103,14 +103,14 @@ export const CartProvider = ({ children }) => {
     if (!user?.email) return;
 
     try {
-      let res = await fetch(`http://localhost:8080/api/bucket/item/${bucketItemId}`, {
+      let res = await fetch(`https://git-sts-web-deep.onrender.com/api/bucket/item/${bucketItemId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json", email: user.email },
         body: JSON.stringify({ quantity })
       });
 
       if (res.status === 405) {
-        res = await fetch(`http://localhost:8080/api/bucket/item/${bucketItemId}`, {
+        res = await fetch(`https://git-sts-web-deep.onrender.com/api/bucket/item/${bucketItemId}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json", email: user.email },
           body: JSON.stringify({ quantity })
@@ -131,7 +131,7 @@ export const CartProvider = ({ children }) => {
     if (!user?.email) return;
 
     try {
-      await fetch("http://localhost:8080/api/bucket/items/clear", {
+      await fetch("https://git-sts-web-deep.onrender.com/api/bucket/items/clear", {
         method: "DELETE",
         headers: { "Content-Type": "application/json", email: user.email }
       });

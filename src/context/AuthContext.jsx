@@ -8,7 +8,7 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   // API Base URL
-  const API_BASE_URL = 'http://localhost:8080/api/auth';
+  const API_BASE_URL = 'https://git-sts-web-deep.onrender.com/api/auth';
 
   useEffect(() => {
     if (token) {
