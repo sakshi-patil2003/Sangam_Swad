@@ -25,39 +25,39 @@ export const AuthProvider = ({ children }) => {
     setLoading(false);
   }, [token]);
 
-  const register = async (userData) => {
-    try {
-      const response = await fetch(`${API_BASE_URL}/register`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          username: userData.username,
-          password: userData.password,
-          email: userData.email,
-          phoneNumber: userData.mobile,
-          roleId: 2 // Default role ID for customers
-        }),
+const register = async (userData) => {
+  try {
+    const response = await fetch(`${API_BASE_URL}/register`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        username: userData.username,
+        password: userData.password,
+        email: userData.identifier,   // FIX: identifier ko email ki tarah bhej rahe hain
+        phoneNumber: userData.mobile,
+        roleId: 2 // Default role ID for customers
+      }),
+    });
+
+    const data = await response.json();
+
+    if (data.success) {
+      // After successful registration, automatically login
+      const loginResult = await login({
+        loginId: userData.identifier,   // FIX: ab identifier bhejenge
+        password: userData.password
       });
-
-      const data = await response.json();
-
-      if (data.success) {
-        // After successful registration, automatically login
-        const loginResult = await login({
-          loginId: userData.email,
-          password: userData.password
-        });
-        
-        return loginResult;
-      } else {
-        return { success: false, error: data.message };
-      }
-    } catch (error) {
-      return { success: false, error: 'Network error. Please try again.' };
+      
+      return loginResult;
+    } else {
+      return { success: false, error: data.message };
     }
-  };
+  } catch (error) {
+    return { success: false, error: 'Network error. Please try again.' };
+  }
+};
 
 // AuthContext.js mein login function ko update karo
 const login = async (credentials) => {

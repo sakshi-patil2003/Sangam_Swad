@@ -266,7 +266,7 @@ const Navbar = ({ language = "english", setLanguage = () => {} }) => {
               {isAuthenticated ? (
                 <div className="flex items-center space-x-4">
                   <span className="text-amber-700">
-                    {translations[language].welcome}, {user?.name}
+                     {user?.username }
                   </span>
                   <motion.button
                     whileHover={{ scale: 1.05 }}
@@ -357,7 +357,7 @@ const Navbar = ({ language = "english", setLanguage = () => {} }) => {
                   {isAuthenticated ? (
                     <div className="flex items-center space-x-4">
                       <span className="text-amber-700 text-sm">
-                        {translations[language].welcome}, {user?.name}
+                        {translations[language].welcome}, {user?.name || user?.email || user?.mobile}
                       </span>
                       <button
                         onClick={handleLogout}
