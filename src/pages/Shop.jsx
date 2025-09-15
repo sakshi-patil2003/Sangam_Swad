@@ -27,7 +27,6 @@ const Shop = ({ language }) => {
   const [error, setError] = useState("");
   const navigate = useNavigate();
   const { addToCart } = useCart();
-
   const API_URL = "http://git-sts-web-deep.onrender.com/api/categories/CategoryWithProducts";
 
   useEffect(() => {
@@ -171,7 +170,7 @@ const Shop = ({ language }) => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-amber-50 flex items-center justify-center">
+      <div className="min-h-screen bg-amber-55 flex items-center justify-center">
         <div className="text-center">
           <FiLoader className="w-12 h-12 text-amber-600 animate-spin mx-auto mb-4" />
           <p className="text-amber-800">Loading products...</p>
