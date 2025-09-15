@@ -1,5 +1,11 @@
 import { useState, useEffect } from "react";
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Navigate,
+  useLocation,
+} from "react-router-dom";
 import { CartProvider } from "./context/CartContext";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import Home from "./pages/Home";
@@ -19,27 +25,35 @@ import Login from "./components/Login";
 // --- Protected Route ---
 const ProtectedRoute = ({ children }) => {
   const { isAuthenticated, loading } = useAuth();
+  const location = useLocation();
 
-  if (loading) return <div>Loading...</div>; // jab tak auth check ho raha hai
-  return isAuthenticated ? children : <Navigate to="/login" replace />;
+  if (loading) return <div>Loading...</div>;
+
+  // login ke baad user wapas wahi page jaye jahan se aya
+  return isAuthenticated ? (
+    children
+  ) : (
+    <Navigate to="/login" state={{ from: location }} replace />
+  );
 };
 
+// --- Layout ---
 function Layout({ language, setLanguage, children }) {
-  const location = useLocation();
-  const hideLayout = false; // ab Navbar/footer hamesha visible
-
   return (
     <div className="min-h-screen flex flex-col">
-      {!hideLayout && <Navbar language={language} setLanguage={setLanguage} />}
+      <Navbar language={language} setLanguage={setLanguage} />
       <main className="flex-grow">{children}</main>
-      {!hideLayout && <Footer />}
-      {!hideLayout && <FloatingCartButton />}
+      <Footer />
+      <FloatingCartButton />
     </div>
   );
 }
 
+// --- App ---
 function App() {
-  const [language, setLanguage] = useState(() => localStorage.getItem("app_language") || "english");
+  const [language, setLanguage] = useState(
+    () => localStorage.getItem("app_language") || "english"
+  );
 
   useEffect(() => {
     localStorage.setItem("app_language", language);
@@ -59,6 +73,7 @@ function App() {
               <Route path="/about" element={<About />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="/returns-policy" element={<ReturnsPolicy />} />
+
               <Route
                 path="/cart"
                 element={
@@ -75,7 +90,9 @@ function App() {
                   </ProtectedRoute>
                 }
               />
+
               <Route path="/login" element={<Login />} />
+
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Layout>

@@ -3,9 +3,24 @@ import React, { createContext, useState, useContext, useEffect } from 'react';
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [token, setToken] = useState(localStorage.getItem('token'));
-  const [loading, setLoading] = useState(true);
+  const [token, setToken] = useState(() => localStorage.getItem('token'));
+
+const [user, setUser] = useState(() => {
+  if (!token) return null;
+  try {
+    return JSON.parse(atob(token)); // token se user info rebuild
+  } catch (error) {
+    localStorage.removeItem('token');
+    return null;
+  }
+});
+
+const [loading, setLoading] = useState(true);
+
+useEffect(() => {
+  setLoading(false); // initial auth check complete
+}, []);
+
 
   // API Base URL
   const API_BASE_URL = 'https://git-sts-web-deep.onrender.com/api/auth';
