@@ -26,7 +26,7 @@ const ProtectedRoute = ({ children }) => {
 
 function Layout({ language, setLanguage, children }) {
   const location = useLocation();
-  const hideLayout = location.pathname === "/login"; // login pe navbar/footer hide
+  const hideLayout = false; // ab Navbar/footer hamesha visible
 
   return (
     <div className="min-h-screen flex flex-col">

@@ -1,72 +1,78 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import { FiMail, FiLock, FiUser, FiPhone, FiHome, FiArrowLeft } from 'react-icons/fi';
+import React, { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import {
+  FiMail,
+  FiLock,
+  FiUser,
+  FiPhone,
+  FiHome,
+  FiArrowLeft,
+} from "react-icons/fi";
 
 const Login = () => {
-  
   const [isLogin, setIsLogin] = useState(true);
   const [isForgotPassword, setIsForgotPassword] = useState(false);
   const [isResetPassword, setIsResetPassword] = useState(false);
   const [formData, setFormData] = useState({
-    username: '',
-    email: '',
-    mobile: '',
-    password: '',
-    confirmPassword: '',
-    address: '',
-    identifier: '',
-    otp: '',
-    newPassword: '',
-    resetConfirmPassword: ''
+    username: "",
+    email: "",
+    mobile: "",
+    password: "",
+    confirmPassword: "",
+    address: "",
+    identifier: "",
+    otp: "",
+    newPassword: "",
+    resetConfirmPassword: "",
   });
-  const [error, setError] = useState('');
-  const [successMessage, setSuccessMessage] = useState('');
+  const [error, setError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
   const [loading, setLoading] = useState(false);
-  
+
   const { login, register, forgotPassword, resetPassword } = useAuth();
   const navigate = useNavigate();
 
   const handleChange = (e) => {
     setFormData({
       ...formData,
-      [e.target.name]: e.target.value
+      [e.target.name]: e.target.value,
     });
   };
-// Login.js mein handleLogin function ko update karo
-const handleLogin = async (e) => {
-  e.preventDefault();
-  setLoading(true);
-  setError('');
+  // Login.js mein handleLogin function ko update karo
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
 
-  try {
-    const result = await login({
-       loginId: formData.identifier,
-      password: formData.password
-    });
+    try {
+      const result = await login({
+        loginId: formData.identifier,
+        password: formData.password,
+      });
 
-    if (result.success) {
-      // Check if there's a redirect path in location state
-      const from = location.state?.from || '/';
-      navigate(from, { replace: true });
-    } else {
-      setError(result.error);
+      if (result.success) {
+        // Check if there's a redirect path in location state
+        const from = location.state?.from || "/";
+        navigate(from, { replace: true });
+      } else {
+        setError(result.error);
+      }
+    } catch (err) {
+      setError("An error occurred. Please try again.");
     }
-  } catch (err) {
-    setError('An error occurred. Please try again.');
-  }
-  
-  setLoading(false);
-};
+
+    setLoading(false);
+  };
 
   const handleRegister = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setError('');
+    setError("");
 
     // Basic validation
     if (formData.password !== formData.confirmPassword) {
-      setError('Passwords do not match');
+      setError("Passwords do not match");
       setLoading(false);
       return;
     }
@@ -75,21 +81,21 @@ const handleLogin = async (e) => {
       const result = await register(formData);
 
       if (result.success) {
-        navigate('/');
+        navigate("/");
       } else {
         setError(result.error);
       }
     } catch (err) {
-      setError('An error occurred. Please try again.');
+      setError("An error occurred. Please try again.");
     }
-    
+
     setLoading(false);
   };
 
   const handleForgotPassword = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setError('');
+    setError("");
 
     try {
       const result = await forgotPassword(formData.identifier);
@@ -102,19 +108,19 @@ const handleLogin = async (e) => {
         setError(result.message);
       }
     } catch (err) {
-      setError('An error occurred. Please try again.');
+      setError("An error occurred. Please try again.");
     }
-    
+
     setLoading(false);
   };
 
   const handleResetPassword = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setError('');
+    setError("");
 
     if (formData.newPassword !== formData.resetConfirmPassword) {
-      setError('Passwords do not match');
+      setError("Passwords do not match");
       setLoading(false);
       return;
     }
@@ -124,7 +130,7 @@ const handleLogin = async (e) => {
         identifier: formData.identifier,
         otp: formData.otp,
         newPassword: formData.newPassword,
-        confirmPassword: formData.resetConfirmPassword
+        confirmPassword: formData.resetConfirmPassword,
       });
 
       if (result.success) {
@@ -137,17 +143,17 @@ const handleLogin = async (e) => {
         setError(result.message);
       }
     } catch (err) {
-      setError('An error occurred. Please try again.');
+      setError("An error occurred. Please try again.");
     }
-    
+
     setLoading(false);
   };
 
   const resetFlow = () => {
     setIsForgotPassword(false);
     setIsResetPassword(false);
-    setError('');
-    setSuccessMessage('');
+    setError("");
+    setSuccessMessage("");
   };
 
   if (isForgotPassword) {
@@ -204,7 +210,7 @@ const handleLogin = async (e) => {
                 disabled={loading}
                 className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-amber-600 hover:bg-amber-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-500 disabled:opacity-50"
               >
-                {loading ? 'Sending OTP...' : 'Send OTP'}
+                {loading ? "Sending OTP..." : "Send OTP"}
               </button>
             </div>
           </form>
@@ -300,7 +306,7 @@ const handleLogin = async (e) => {
                 disabled={loading}
                 className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-amber-600 hover:bg-amber-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-500 disabled:opacity-50"
               >
-                {loading ? 'Resetting...' : 'Reset Password'}
+                {loading ? "Resetting..." : "Reset Password"}
               </button>
             </div>
           </form>
@@ -314,10 +320,10 @@ const handleLogin = async (e) => {
       <div className="max-w-md w-full space-y-8 bg-white p-8 rounded-xl shadow-lg">
         <div>
           <h2 className="mt-6 text-center text-3xl font-extrabold text-amber-900">
-            {isLogin ? 'Sign in to your account' : 'Create new account'}
+            {isLogin ? "Sign in to your account" : "Create new account"}
           </h2>
         </div>
-        
+
         {error && (
           <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
             {error}
@@ -330,7 +336,10 @@ const handleLogin = async (e) => {
           </div>
         )}
 
-        <form className="mt-8 space-y-6" onSubmit={isLogin ? handleLogin : handleRegister}>
+        <form
+          className="mt-8 space-y-6"
+          onSubmit={isLogin ? handleLogin : handleRegister}
+        >
           {!isLogin && (
             <>
               <div className="relative">
@@ -364,21 +373,20 @@ const handleLogin = async (e) => {
               </div>
             </>
           )}
-          
+
           <div className="relative">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
               <FiMail className="h-5 w-5 text-amber-500" />
             </div>
             <input
-  name="identifier"
-  type="text"
-  required
-  className="appearance-none rounded-lg relative block w-full pl-10 pr-3 py-3 border border-amber-200 placeholder-amber-400 text-amber-900 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
-  placeholder="Email, Username or Mobile"
-  value={formData.identifier}
-  onChange={handleChange}
-/>
-
+              name="identifier"
+              type="text"
+              required
+              className="appearance-none rounded-lg relative block w-full pl-10 pr-3 py-3 border border-amber-200 placeholder-amber-400 text-amber-900 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+              placeholder="Email, Username or Mobile"
+              value={formData.identifier}
+              onChange={handleChange}
+            />
           </div>
 
           <div className="relative">
@@ -412,7 +420,6 @@ const handleLogin = async (e) => {
                   onChange={handleChange}
                 />
               </div>
-
             </>
           )}
 
@@ -434,7 +441,11 @@ const handleLogin = async (e) => {
               disabled={loading}
               className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-amber-600 hover:bg-amber-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-500 disabled:opacity-50"
             >
-              {loading ? 'Please wait...' : (isLogin ? 'Sign in' : 'Create account')}
+              {loading
+                ? "Please wait..."
+                : isLogin
+                ? "Sign in"
+                : "Create account"}
             </button>
           </div>
 
@@ -444,8 +455,8 @@ const handleLogin = async (e) => {
               onClick={() => setIsLogin(!isLogin)}
               className="text-amber-600 hover:text-amber-500"
             >
-              {isLogin 
-                ? "Don't have an account? Sign up" 
+              {isLogin
+                ? "Don't have an account? Sign up"
                 : "Already have an account? Sign in"}
             </button>
           </div>
