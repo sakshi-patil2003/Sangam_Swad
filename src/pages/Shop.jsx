@@ -27,7 +27,7 @@ const Shop = ({ language }) => {
   const [error, setError] = useState("");
   const navigate = useNavigate();
   const { addToCart } = useCart();
-  const API_URL = "http://git-sts-web-deep.onrender.com/api/categories/CategoryWithProducts";
+  const API_URL = "http://localhost:8080/api/categories/CategoryWithProducts";
 
   useEffect(() => {
     fetchCategoriesWithProducts();

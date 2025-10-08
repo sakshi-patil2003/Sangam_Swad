@@ -4,58 +4,168 @@ import { useAuth } from "./AuthContext";
 export const CartContext = createContext();
 
 export const CartProvider = ({ children }) => {
-  const { user } = useAuth();
+  const { user, isAuthenticated } = useAuth();
   const [cartItems, setCartItems] = useState([]);
   const [loading, setLoading] = useState(false);
 
   // -----------------------------
-  // FETCH USER CART
+  // GUEST CART (Local Storage)
+  // -----------------------------
+  const getGuestCart = () => {
+    try {
+      const guestCart = localStorage.getItem('guestCart');
+      return guestCart ? JSON.parse(guestCart) : [];
+    } catch {
+      return [];
+    }
+  };
+
+  const saveGuestCart = (items) => {
+    localStorage.setItem('guestCart', JSON.stringify(items));
+  };
+
+  const clearGuestCart = () => {
+    localStorage.removeItem('guestCart');
+  };
+
+  // -----------------------------
+  // FETCH USER CART FROM BACKEND
   // -----------------------------
   const fetchUserCart = async () => {
-    if (!user?.email) return;
+    if (!user?.email) {
+      console.log('❌ Cannot fetch cart - no user email');
+      return;
+    }
+    
     setLoading(true);
     try {
-      const res = await fetch("https://git-sts-web-deep.onrender.com/api/bucket/items", {
+      console.log('📡 Fetching user cart from backend...');
+      const res = await fetch("http://localhost:8080/api/bucket/items", {
         headers: { email: user.email }
       });
-      const data = await res.json();
-      if (Array.isArray(data)) {
-        setCartItems(
-          data.map(item => ({
-            id: item.id,              // backend bucketItemId
-            numericId: item.productId, // frontend convenience
+      
+      console.log('📡 Backend response status:', res.status);
+      
+      if (res.ok) {
+        const data = await res.json();
+        console.log('📦 Backend cart data:', data);
+        
+        if (Array.isArray(data)) {
+          const formattedItems = data.map(item => ({
+            id: item.id,
+            numericId: item.productId,
             name: item.name,
             price: item.price,
             targetPrice: item.targetPrice || item.price,
             quantity: item.quantity || 1,
             image: item.image
-          }))
-        );
+          }));
+          
+          console.log('🛒 Formatted cart items:', formattedItems);
+          setCartItems(formattedItems);
+        } else {
+          setCartItems([]);
+        }
       } else {
-        console.warn("Backend response not array:", data);
+        setCartItems([]);
       }
     } catch (err) {
       console.error("Error fetching cart:", err);
+      setCartItems([]);
     } finally {
       setLoading(false);
     }
   };
 
   // -----------------------------
-  // ADD TO CART
+  // SYNC GUEST CART TO BACKEND AFTER LOGIN
+  // -----------------------------
+  const syncGuestCartToBackend = async (guestItems) => {
+    if (!user?.email || !guestItems.length) {
+      console.log('❌ Sync skipped - no user/email or no items');
+      return;
+    }
+
+    console.log('🔄 Syncing guest cart to backend:', guestItems);
+
+    try {
+      // Guest cart items ko backend me add karo
+      const response = await fetch("http://localhost:8080/api/bucket/add", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(
+          guestItems.map(item => ({
+            productId: item.numericId,
+            targetPrice: item.targetPrice || item.price,
+            quantity: item.quantity,
+            email: user.email
+          }))
+        )
+      });
+
+      console.log('✅ Sync response status:', response.status);
+
+      if (response.ok) {
+        console.log('✅ Guest cart synced successfully');
+        // Guest cart clear karo
+        clearGuestCart();
+        
+        // IMPORTANT: Sync ke baad fresh cart fetch karo
+        console.log('🔄 Fetching updated cart after sync...');
+        await fetchUserCart();
+      } else {
+        const errorText = await response.text();
+        console.error('❌ Backend sync failed:', errorText);
+      }
+      
+    } catch (err) {
+      console.error("Error syncing guest cart:", err);
+    }
+  };
+
+  // -----------------------------
+  // ADD TO CART (Guest + User)
   // -----------------------------
   const addToCart = async (item, quantity = 1) => {
-    const existing = cartItems.find(i => i.numericId === item.numericId);
+    console.log('🛍️ Adding to cart:', item, 'Quantity:', quantity);
 
-    if (existing) {
-      await updateQuantity(existing.id, existing.quantity + quantity);
-    } else {
-      const newItem = { ...item, quantity };
-      setCartItems(prev => [...prev, newItem]);
+    // Agar user authenticated nahi hai (guest)
+    if (!isAuthenticated || !user?.email) {
+      const guestItems = getGuestCart();
+      const existingIndex = guestItems.findIndex(i => i.numericId === item.numericId);
+      
+      let updatedItems;
+      if (existingIndex >= 0) {
+        // Existing item - quantity update
+        updatedItems = guestItems.map((i, index) => 
+          index === existingIndex 
+            ? { ...i, quantity: i.quantity + quantity }
+            : i
+        );
+      } else {
+        // New item add
+        const newItem = { 
+          ...item, 
+          quantity,
+          id: `guest_${Date.now()}`
+        };
+        updatedItems = [...guestItems, newItem];
+      }
+      
+      setCartItems(updatedItems);
+      saveGuestCart(updatedItems);
+      return;
+    }
 
-      if (!user?.email) return;
-      try {
-        await fetch("https://git-sts-web-deep.onrender.com/api/bucket/add", {
+    // Agar user authenticated hai - backend me add karo
+    try {
+      const existing = cartItems.find(i => i.numericId === item.numericId);
+
+      if (existing) {
+        await updateQuantity(existing.id, existing.quantity + quantity);
+      } else {
+        // Backend me add karo
+        const response = await fetch("http://localhost:8080/api/bucket/add", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify([{
@@ -65,59 +175,87 @@ export const CartProvider = ({ children }) => {
             email: user.email
           }])
         });
-      } catch (err) {
-        console.error("Error adding item to backend cart:", err);
+
+        if (response.ok) {
+          // Refresh cart from backend to get actual IDs
+          await fetchUserCart();
+        }
       }
+    } catch (err) {
+      console.error("Error adding to cart:", err);
     }
   };
 
   // -----------------------------
   // REMOVE ITEM
   // -----------------------------
-  const removeFromCart = async (bucketItemId) => {
-    if (!bucketItemId) return;
+  const removeFromCart = async (itemId) => {
+    // Agar guest hai
+    if (!isAuthenticated) {
+      const guestItems = getGuestCart();
+      const updatedItems = guestItems.filter(i => i.id !== itemId);
+      setCartItems(updatedItems);
+      saveGuestCart(updatedItems);
+      return;
+    }
+
+    // Agar user hai - backend se remove karo
     try {
-      const res = await fetch(`https://git-sts-web-deep.onrender.com/api/bucket/item/${bucketItemId}`, {
+      const res = await fetch(`http://localhost:8080/api/bucket/item/${itemId}`, {
         method: "DELETE",
         headers: { "Content-Type": "application/json", email: user.email }
       });
-      if (!res.ok) throw new Error("Failed to remove item");
-      setCartItems(prev => prev.filter(i => i.id !== bucketItemId));
+      
+      if (res.ok) {
+        // Backend success - local state update
+        setCartItems(prev => prev.filter(i => i.id !== itemId));
+      } else {
+        console.error('Delete failed:', await res.text());
+      }
     } catch (err) {
       console.error("Error removing item:", err);
-      throw err;
     }
   };
 
   // -----------------------------
   // UPDATE QUANTITY
   // -----------------------------
-  const updateQuantity = async (bucketItemId, quantity) => {
+  const updateQuantity = async (itemId, quantity) => {
     if (quantity < 1) quantity = 1;
 
-    // Frontend update
-    setCartItems(prev =>
-      prev.map(i => i.id === bucketItemId ? { ...i, quantity } : i)
-    );
+    // Agar guest hai
+    if (!isAuthenticated) {
+      const guestItems = getGuestCart();
+      const updatedItems = guestItems.map(i => 
+        i.id === itemId ? { ...i, quantity } : i
+      );
+      setCartItems(updatedItems);
+      saveGuestCart(updatedItems);
+      return;
+    }
 
-    if (!user?.email) return;
-
+    // Agar user hai - backend update
     try {
-      let res = await fetch(`https://git-sts-web-deep.onrender.com/api/bucket/item/${bucketItemId}`, {
+      let res = await fetch(`http://localhost:8080/api/bucket/item/${itemId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json", email: user.email },
         body: JSON.stringify({ quantity })
       });
 
       if (res.status === 405) {
-        res = await fetch(`https://git-sts-web-deep.onrender.com/api/bucket/item/${bucketItemId}`, {
+        res = await fetch(`http://localhost:8080/api/bucket/item/${itemId}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json", email: user.email },
           body: JSON.stringify({ quantity })
         });
       }
 
-      if (!res.ok) throw new Error("Failed to update quantity in backend");
+      if (res.ok) {
+        // Backend success - local state update
+        setCartItems(prev =>
+          prev.map(i => i.id === itemId ? { ...i, quantity } : i)
+        );
+      }
     } catch (err) {
       console.error("Error updating quantity:", err);
     }
@@ -127,18 +265,55 @@ export const CartProvider = ({ children }) => {
   // CLEAR CART
   // -----------------------------
   const clearCart = async () => {
-    setCartItems([]);
-    if (!user?.email) return;
+    // Agar guest hai
+    if (!isAuthenticated) {
+      setCartItems([]);
+      clearGuestCart();
+      return;
+    }
 
+    // Agar user hai - backend clear
     try {
-      await fetch("https://git-sts-web-deep.onrender.com/api/bucket/items/clear", {
+      const res = await fetch("http://localhost:8080/api/bucket/items/clear", {
         method: "DELETE",
         headers: { "Content-Type": "application/json", email: user.email }
       });
+
+      if (res.ok) {
+        setCartItems([]);
+      }
     } catch (err) {
       console.error("Error clearing cart:", err);
     }
   };
+
+  // -----------------------------
+  // AUTH STATE CHANGE HANDLER - FIXED VERSION
+  // -----------------------------
+  useEffect(() => {
+    console.log('🔐 Auth changed - isAuthenticated:', isAuthenticated, 'User:', user);
+    
+    if (isAuthenticated && user?.email) {
+      // User login kiya
+      const guestItems = getGuestCart();
+      console.log('📋 Guest items found:', guestItems.length);
+      
+      if (guestItems.length > 0) {
+        // Guest cart hai - pehle sync karo, phir fetch karo
+        console.log('🔄 Syncing guest cart first...');
+        syncGuestCartToBackend(guestItems);
+      } else {
+        // Guest cart nahi hai - direct fetch karo
+        console.log('📡 No guest cart, fetching user cart directly');
+        fetchUserCart();
+      }
+    } else {
+      // User logout kiya - guest cart show karo
+      console.log('🚪 User logged out, showing guest cart');
+      const guestItems = getGuestCart();
+      setCartItems(guestItems);
+    }
+  }, [isAuthenticated, user?.email]);
 
   // -----------------------------
   // CART TOTALS
@@ -146,12 +321,11 @@ export const CartProvider = ({ children }) => {
   const cartCount = cartItems.reduce((acc, i) => acc + i.quantity, 0);
   const cartTotal = cartItems.reduce((acc, i) => acc + (i.targetPrice || i.price) * i.quantity, 0);
 
-  // -----------------------------
-  // FETCH CART ON LOGIN
-  // -----------------------------
-  useEffect(() => {
-    fetchUserCart();
-  }, [user]);
+  console.log('🛒 Current Cart State:', {
+    items: cartItems.length,
+    count: cartCount,
+    isAuthenticated
+  });
 
   return (
     <CartContext.Provider value={{
