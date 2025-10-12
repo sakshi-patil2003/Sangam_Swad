@@ -23,7 +23,7 @@ useEffect(() => {
 
 
   // API Base URL
-  const API_BASE_URL = 'http://localhost:8080/api/auth';
+  const API_BASE_URL = 'http://72.60.204.235:8080/api/auth';
 
   useEffect(() => {
     if (token) {

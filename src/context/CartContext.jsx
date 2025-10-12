@@ -40,7 +40,7 @@ export const CartProvider = ({ children }) => {
     setLoading(true);
     try {
       console.log('📡 Fetching user cart from backend...');
-      const res = await fetch("http://localhost:8080/api/bucket/items", {
+      const res = await fetch("http://72.60.204.235:8080/api/bucket/items", {
         headers: { email: user.email }
       });
       
@@ -90,7 +90,7 @@ export const CartProvider = ({ children }) => {
 
     try {
       // Guest cart items ko backend me add karo
-      const response = await fetch("http://localhost:8080/api/bucket/add", {
+      const response = await fetch("http://72.60.204.235:8080/api/bucket/add", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(
@@ -165,7 +165,7 @@ export const CartProvider = ({ children }) => {
         await updateQuantity(existing.id, existing.quantity + quantity);
       } else {
         // Backend me add karo
-        const response = await fetch("http://localhost:8080/api/bucket/add", {
+        const response = await fetch("http://72.60.204.235:8080/api/bucket/add", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify([{
@@ -201,7 +201,7 @@ export const CartProvider = ({ children }) => {
 
     // Agar user hai - backend se remove karo
     try {
-      const res = await fetch(`http://localhost:8080/api/bucket/item/${itemId}`, {
+      const res = await fetch(`http://72.60.204.235:8080/api/bucket/item/${itemId}`, {
         method: "DELETE",
         headers: { "Content-Type": "application/json", email: user.email }
       });
@@ -236,14 +236,14 @@ export const CartProvider = ({ children }) => {
 
     // Agar user hai - backend update
     try {
-      let res = await fetch(`http://localhost:8080/api/bucket/item/${itemId}`, {
+      let res = await fetch(`http://72.60.204.235:8080/api/bucket/item/${itemId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json", email: user.email },
         body: JSON.stringify({ quantity })
       });
 
       if (res.status === 405) {
-        res = await fetch(`http://localhost:8080/api/bucket/item/${itemId}`, {
+        res = await fetch(`http://72.60.204.235:8080/api/bucket/item/${itemId}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json", email: user.email },
           body: JSON.stringify({ quantity })
@@ -274,7 +274,7 @@ export const CartProvider = ({ children }) => {
 
     // Agar user hai - backend clear
     try {
-      const res = await fetch("http://localhost:8080/api/bucket/items/clear", {
+      const res = await fetch("http://72.60.204.235:8080/api/bucket/items/clear", {
         method: "DELETE",
         headers: { "Content-Type": "application/json", email: user.email }
       });
