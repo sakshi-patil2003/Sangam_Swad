@@ -15,7 +15,7 @@ const ProductCard = ({ product }) => {
       <img 
         src={product.image} 
         alt={product.name}
-        className="w-full h-48 object-cover"
+        className="w-full h-48 object-contain bg-white"
       />
       <div className="p-4">
         <h3 className="font-medium text-lg mb-2">{product.name}</h3>

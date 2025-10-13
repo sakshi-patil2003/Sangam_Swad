@@ -27,7 +27,8 @@ const Shop = ({ language }) => {
   const [error, setError] = useState("");
   const navigate = useNavigate();
   const { addToCart } = useCart();
-  const API_URL = "http://72.60.204.235:8080/api/categories/CategoryWithProducts";
+  const API_URL =
+    "http://72.60.204.235:8080/api/categories/CategoryWithProducts";
 
   useEffect(() => {
     fetchCategoriesWithProducts();
@@ -40,7 +41,7 @@ const Shop = ({ language }) => {
       if (!response.ok) throw new Error("Failed to fetch data");
 
       const data = await response.json();
-
+      console.log("Backend Data:", data);
       // Transform categories
       const transformedCategories = data.map((cat) => ({
         id: cat.categoryName.toLowerCase().replace(/\s+/g, "-"),
@@ -52,7 +53,7 @@ const Shop = ({ language }) => {
       const extractedProducts = data.flatMap((category) =>
         category.products.map((product) => ({
           id: `prod-${product.id || Math.random().toString(36).substr(2, 9)}`,
-          numericId: product.id,// must be a number
+          numericId: product.id, // must be a number
           name: {
             english: product.productNameEn,
             hindi: product.productNameEn,
@@ -63,16 +64,19 @@ const Shop = ({ language }) => {
             hindi: product.descriptionEn || "",
             marathi: product.descriptionMr || "",
           },
-          
+
           price: product.price,
           category: category.categoryName.toLowerCase().replace(/\s+/g, "-"),
           rating: 4.5,
           reviewCount: Math.floor(Math.random() * 50) + 10,
-          image: product.image || "/products/placeholder.jpg",
+          image: product.imageUrl,
         }))
       );
 
-      setCategories([{ id: "all", name: "All Categories" }, ...transformedCategories]);
+      setCategories([
+        { id: "all", name: "All Categories" },
+        ...transformedCategories,
+      ]);
       setAllProducts(extractedProducts);
     } catch (err) {
       setError("Network error. Please try again.");
@@ -149,10 +153,16 @@ const Shop = ({ language }) => {
   const filteredProducts = allProducts
     .filter((product) => {
       const matchesSearch =
-        product.name[language].toLowerCase().includes(searchTerm.toLowerCase()) ||
-        product.description[language].toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesCategory = filters.category === "all" || product.category === filters.category;
-      const matchesPrice = product.price >= filters.priceMin && product.price <= filters.priceMax;
+        product.name[language]
+          .toLowerCase()
+          .includes(searchTerm.toLowerCase()) ||
+        product.description[language]
+          .toLowerCase()
+          .includes(searchTerm.toLowerCase());
+      const matchesCategory =
+        filters.category === "all" || product.category === filters.category;
+      const matchesPrice =
+        product.price >= filters.priceMin && product.price <= filters.priceMax;
       return matchesSearch && matchesCategory && matchesPrice;
     })
     .sort((a, b) => {
@@ -382,7 +392,7 @@ const Shop = ({ language }) => {
                         >
                           <div className="w-16 h-16 rounded-lg overflow-hidden border border-amber-100">
                             <img
-                              src={product.image}
+                              src={product.image_url}
                               alt={product.name[language]}
                               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                               onError={(e) => {
@@ -443,16 +453,17 @@ const Shop = ({ language }) => {
                             productId: product.numericId,
                             name: product.name[language],
                             description: product.description[language],
+                            image: product.image, // ✅ fix
                           }}
-                         onAddToCart={() =>
-  addToCart({
-    productId: product.numericId, // must match DB id
-    name: product.name[language],
-    price: product.price,
-    quantity: 1,
-  })
-}
-
+                          onAddToCart={() =>
+                            addToCart({
+                              productId: product.numericId,
+                              name: product.name[language],
+                              price: product.price,
+                              quantity: 1,
+                              image: product.image, // ✅ fix
+                            })
+                          }
                         />
                       </motion.div>
                     ))}
