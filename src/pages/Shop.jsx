@@ -27,7 +27,7 @@ const Shop = ({ language }) => {
   const [error, setError] = useState("");
   const navigate = useNavigate();
   const { addToCart } = useCart();
-  const API_URL = "http://72.60.204.235:8080/api/categories/CategoryWithProducts";
+  const API_URL = "https://72.60.204.235:8080/api/categories/CategoryWithProducts";
 
   useEffect(() => {
     fetchCategoriesWithProducts();
