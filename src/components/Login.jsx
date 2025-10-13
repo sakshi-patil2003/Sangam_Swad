@@ -1,12 +1,11 @@
 import React, { useState } from "react";
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import {
   FiMail,
   FiLock,
   FiUser,
   FiPhone,
-  FiHome,
   FiArrowLeft,
   FiEye,
   FiEyeOff,
@@ -20,6 +19,7 @@ const Login = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showResetConfirmPassword, setShowResetConfirmPassword] = useState(false);
+  
   const [formData, setFormData] = useState({
     username: "",
     email: "",
@@ -32,6 +32,7 @@ const Login = () => {
     newPassword: "",
     resetConfirmPassword: "",
   });
+  
   const [error, setError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
   const [loading, setLoading] = useState(false);
@@ -40,13 +41,16 @@ const Login = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
+  // Handle change function
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
   };
 
+  // Handle Login
   const handleLogin = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -59,7 +63,6 @@ const Login = () => {
       });
 
       if (result.success) {
-        // Check if there's a redirect path in location state
         const from = location.state?.from || "/";
         navigate(from, { replace: true });
       } else {
@@ -72,12 +75,12 @@ const Login = () => {
     setLoading(false);
   };
 
+  // Handle Register
   const handleRegister = async (e) => {
     e.preventDefault();
     setLoading(true);
     setError("");
 
-    // Basic validation
     if (formData.password !== formData.confirmPassword) {
       setError("Passwords do not match");
       setLoading(false);
@@ -99,6 +102,7 @@ const Login = () => {
     setLoading(false);
   };
 
+  // Handle Forgot Password
   const handleForgotPassword = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -121,6 +125,7 @@ const Login = () => {
     setLoading(false);
   };
 
+  // Handle Reset Password
   const handleResetPassword = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -156,48 +161,50 @@ const Login = () => {
     setLoading(false);
   };
 
-  const resetFlow = () => {
-    setIsForgotPassword(false);
-    setIsResetPassword(false);
+  // Toggle between login/signup
+  const toggleMode = () => {
+    setIsLogin(!isLogin);
+    setFormData({
+      username: "",
+      email: "",
+      mobile: "",
+      password: "",
+      confirmPassword: "",
+      address: "",
+      identifier: "",
+      otp: "",
+      newPassword: "",
+      resetConfirmPassword: "",
+    });
     setError("");
     setSuccessMessage("");
   };
 
-  // Password field component with eye icon
-  const PasswordField = ({ 
-    name, 
-    placeholder, 
-    value, 
-    onChange, 
-    showPassword, 
-    setShowPassword 
-  }) => (
-    <div className="relative">
-      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-        <FiLock className="h-5 w-5 text-amber-500" />
-      </div>
-      <input
-        name={name}
-        type={showPassword ? "text" : "password"}
-        required
-        className="appearance-none rounded-lg relative block w-full pl-10 pr-10 py-3 border border-amber-200 placeholder-amber-400 text-amber-900 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
-        placeholder={placeholder}
-        value={value}
-        onChange={onChange}
-      />
-      <button
-        type="button"
-        className="absolute inset-y-0 right-0 pr-3 flex items-center"
-        onClick={() => setShowPassword(!showPassword)}
-      >
-        {showPassword ? (
-          <FiEyeOff className="h-5 w-5 text-amber-500" />
-        ) : (
-          <FiEye className="h-5 w-5 text-amber-500" />
-        )}
-      </button>
-    </div>
-  );
+  // Forgot password flow reset function
+  const resetFlow = () => {
+    setIsForgotPassword(false);
+    setIsResetPassword(false);
+    setFormData(prev => ({
+      ...prev,
+      otp: "",
+      newPassword: "",
+      resetConfirmPassword: ""
+    }));
+    setError("");
+    setSuccessMessage("");
+  };
+
+  // Back to forgot password
+  const backToForgotPassword = () => {
+    setIsResetPassword(false);
+    setIsForgotPassword(true);
+    setFormData(prev => ({
+      ...prev,
+      otp: "",
+      newPassword: "",
+      resetConfirmPassword: ""
+    }));
+  };
 
   if (isForgotPassword) {
     return (
@@ -267,10 +274,7 @@ const Login = () => {
       <div className="min-h-screen flex items-center justify-center bg-amber-50 py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-md w-full space-y-8 bg-white p-8 rounded-xl shadow-lg">
           <button
-            onClick={() => {
-              setIsResetPassword(false);
-              setIsForgotPassword(true);
-            }}
+            onClick={backToForgotPassword}
             className="flex items-center text-amber-600 mb-4"
           >
             <FiArrowLeft className="mr-2" /> Back
@@ -313,23 +317,59 @@ const Login = () => {
               />
             </div>
 
-            <PasswordField
-              name="newPassword"
-              placeholder="New Password"
-              value={formData.newPassword}
-              onChange={handleChange}
-              showPassword={showNewPassword}
-              setShowPassword={setShowNewPassword}
-            />
+            {/* New Password Field - Direct Code */}
+            <div className="relative">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <FiLock className="h-5 w-5 text-amber-500" />
+              </div>
+              <input
+                name="newPassword"
+                type={showNewPassword ? "text" : "password"}
+                required
+                className="appearance-none rounded-lg relative block w-full pl-10 pr-10 py-3 border border-amber-200 placeholder-amber-400 text-amber-900 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                placeholder="New Password"
+                value={formData.newPassword}
+                onChange={handleChange}
+              />
+              <button
+                type="button"
+                className="absolute inset-y-0 right-0 pr-3 flex items-center"
+                onClick={() => setShowNewPassword(!showNewPassword)}
+              >
+                {showNewPassword ? (
+                  <FiEyeOff className="h-5 w-5 text-amber-500" />
+                ) : (
+                  <FiEye className="h-5 w-5 text-amber-500" />
+                )}
+              </button>
+            </div>
 
-            <PasswordField
-              name="resetConfirmPassword"
-              placeholder="Confirm New Password"
-              value={formData.resetConfirmPassword}
-              onChange={handleChange}
-              showPassword={showResetConfirmPassword}
-              setShowPassword={setShowResetConfirmPassword}
-            />
+            {/* Confirm New Password Field - Direct Code */}
+            <div className="relative">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <FiLock className="h-5 w-5 text-amber-500" />
+              </div>
+              <input
+                name="resetConfirmPassword"
+                type={showResetConfirmPassword ? "text" : "password"}
+                required
+                className="appearance-none rounded-lg relative block w-full pl-10 pr-10 py-3 border border-amber-200 placeholder-amber-400 text-amber-900 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                placeholder="Confirm New Password"
+                value={formData.resetConfirmPassword}
+                onChange={handleChange}
+              />
+              <button
+                type="button"
+                className="absolute inset-y-0 right-0 pr-3 flex items-center"
+                onClick={() => setShowResetConfirmPassword(!showResetConfirmPassword)}
+              >
+                {showResetConfirmPassword ? (
+                  <FiEyeOff className="h-5 w-5 text-amber-500" />
+                ) : (
+                  <FiEye className="h-5 w-5 text-amber-500" />
+                )}
+              </button>
+            </div>
 
             <div>
               <button
@@ -420,24 +460,60 @@ const Login = () => {
             />
           </div>
 
-          <PasswordField
-            name="password"
-            placeholder="Password"
-            value={formData.password}
-            onChange={handleChange}
-            showPassword={showPassword}
-            setShowPassword={setShowPassword}
-          />
+          {/* Password Field - Direct Code */}
+          <div className="relative">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <FiLock className="h-5 w-5 text-amber-500" />
+            </div>
+            <input
+              name="password"
+              type={showPassword ? "text" : "password"}
+              required
+              className="appearance-none rounded-lg relative block w-full pl-10 pr-10 py-3 border border-amber-200 placeholder-amber-400 text-amber-900 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+              placeholder="Password"
+              value={formData.password}
+              onChange={handleChange}
+            />
+            <button
+              type="button"
+              className="absolute inset-y-0 right-0 pr-3 flex items-center"
+              onClick={() => setShowPassword(!showPassword)}
+            >
+              {showPassword ? (
+                <FiEyeOff className="h-5 w-5 text-amber-500" />
+              ) : (
+                <FiEye className="h-5 w-5 text-amber-500" />
+              )}
+            </button>
+          </div>
 
           {!isLogin && (
-            <PasswordField
-              name="confirmPassword"
-              placeholder="Confirm Password"
-              value={formData.confirmPassword}
-              onChange={handleChange}
-              showPassword={showConfirmPassword}
-              setShowPassword={setShowConfirmPassword}
-            />
+            /* Confirm Password Field - Direct Code */
+            <div className="relative">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <FiLock className="h-5 w-5 text-amber-500" />
+              </div>
+              <input
+                name="confirmPassword"
+                type={showConfirmPassword ? "text" : "password"}
+                required
+                className="appearance-none rounded-lg relative block w-full pl-10 pr-10 py-3 border border-amber-200 placeholder-amber-400 text-amber-900 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                placeholder="Confirm Password"
+                value={formData.confirmPassword}
+                onChange={handleChange}
+              />
+              <button
+                type="button"
+                className="absolute inset-y-0 right-0 pr-3 flex items-center"
+                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+              >
+                {showConfirmPassword ? (
+                  <FiEyeOff className="h-5 w-5 text-amber-500" />
+                ) : (
+                  <FiEye className="h-5 w-5 text-amber-500" />
+                )}
+              </button>
+            </div>
           )}
 
           {isLogin && (
@@ -469,7 +545,7 @@ const Login = () => {
           <div className="text-center">
             <button
               type="button"
-              onClick={() => setIsLogin(!isLogin)}
+              onClick={toggleMode}
               className="text-amber-600 hover:text-amber-500"
             >
               {isLogin
