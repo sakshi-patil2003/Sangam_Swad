@@ -7,7 +7,7 @@ const ReturnsPolicy = ({ language = 'english' }) => {
   const policies = {
     english: {
       title: "Return and Exchange Policy",
-      intro: "At Remseva, we strive to deliver every product with utmost care and love. However, we understand that, on rare occasions, due to unforeseen circumstances, a product may reach you in a damaged or spoiled condition.",
+      intro: "At Sangam Swad, we strive to deliver every product with utmost care and love. However, we understand that, on rare occasions, due to unforeseen circumstances, a product may reach you in a damaged or spoiled condition.",
       offer: "If such a situation arises (and the item is not a fresh food product), we would be happy to offer:",
       options: [
         "A full refund of the product value, or",
@@ -20,42 +20,9 @@ const ReturnsPolicy = ({ language = 'english' }) => {
         "Once verified, your refund will be processed within 7 working days."
       ],
       note: "We hope you understand that, since most of our offerings are fresh homemade food products, we are unable to accept returns. Also, order cancellations are possible only if made before the product is prepared and dispatched.",
-      closing: "We truly value your support and thank you for being a part of the Remseva family."
+      closing: "We truly value your support and thank you for being a part of the Sangam Swad family."
     },
-    hindi: {
-      title: "वापसी और विनिमय नीति",
-      intro: "रेम्सेवा में, हम हर उत्पाद को पूरी देखभाल और प्यार के साथ वितरित करने का प्रयास करते हैं। हालाँकि, हम समझते हैं कि कभी-कभी अप्रत्याशित परिस्थितियों के कारण कोई उत्पाद आप तक क्षतिग्रस्त या खराब स्थिति में पहुँच सकता है।",
-      offer: "यदि ऐसी स्थिति उत्पन्न होती है (और उत्पाद ताजा खाद्य उत्पाद नहीं है), तो हम खुशी से पेशकश करेंगे:",
-      options: [
-        "उत्पाद मूल्य की पूर्ण वापसी, या",
-        "आपकी पसंद के अनुसार प्रतिस्थापन उत्पाद।"
-      ],
-      process: "हमारी सहायता के लिए, हम आपसे निवेदन करते हैं:",
-      steps: [
-        "ऑर्डर प्राप्ति के 24 घंटे के भीतर हमारे ग्राहक सहायता से संपर्क करें।",
-        "पार्सल खोलने से पहले समस्या को स्पष्ट रूप से दिखाते हुए एक वीडियो साझा करें।",
-        "सत्यापित होने के बाद, आपकी वापसी 7 कार्य दिवसों के भीतर संसाधित की जाएगी।"
-      ],
-      note: "हमें आशा है कि आप समझेंगे कि, चूंकि हमारे अधिकांश उत्पाद ताजा घर का बना खाद्य उत्पाद हैं, हम वापसी स्वीकार नहीं कर सकते। साथ ही, ऑर्डर रद्द केवल तभी संभव है जब उत्पाद तैयार और भेजा नहीं गया हो।",
-      closing: "हम आपके समर्थन को सचमुच महत्व देते हैं और रेम्सेवा परिवार का हिस्सा बनने के लिए धन्यवाद देते हैं।"
-    },
-    marathi: {
-      title: "रिटर्न आणि एक्सचेंज पॉलिसी",
-      intro: "रेम्सेवा मध्ये, आम्ही प्रत्येक उत्पाद काळजी आणि प्रेमाने वितरित करण्याचा प्रयत्न करतो. तथापि, आम्हाला समजते की क्वचित प्रसंगी, अनपेक्षित परिस्थितीमुळे, उत्पाद तुमच्याकडे खराब किंवा क्षतिग्रस्त स्थितीत पोहोचू शकते.",
-      offer: "अशी परिस्थिती निर्माण झाल्यास (आणि उत्पाद ताजे खाद्यपदार्थ नसल्यास), आम्ही तुम्हाला पुढील गोष्टी देऊ इच्छितो:",
-      options: [
-        "उत्पादाच्या मूल्याची पूर्ण परतफेड, किंवा",
-        "तुमच्या पसंतीनुसार बदली उत्पाद."
-      ],
-      process: "आम्हाला मदत करण्यासाठी, आम्ही तुमच्याकडे नम्र विनंती करतो:",
-      steps: [
-        "ऑर्डर मिळाल्यानंतर 24 तासांच्या आत आमच्या ग्राहक सेवेशी संपर्क साधा.",
-        "समस्येचे स्पष्टपणे दर्शविणारा पार्सल उघडण्यापूर्वीचा व्हिडिओ शेअर करा.",
-        "पडताळणी झाल्यानंतर, तुमची परतफेड 7 कामकाजाच्या दिवसांत प्रक्रिया केली जाईल."
-      ],
-      note: "आम्हाला आशा आहे की तुम्ही समजून घ्याल की, आमची बहुतेक ऑफर ताजे घरगुती खाद्यपदार्थ असल्यामुळे, आम्ही रिटर्न स्वीकारू शकत नाही. तसेच, ऑर्डर रद्द केवळ तेव्हाच शक्य आहे जेव्हा उत्पाद तयार आणि पाठवले गेले नसेल.",
-      closing: "आम्ही तुमच्या पाठबळाची खरोखर कदर करतो आणि रेम्सेवा कुटुंबाचा भाग असल्याबद्दल धन्यवाद देतो."
-    }
+    
   };
 
    const policy = policies[language];

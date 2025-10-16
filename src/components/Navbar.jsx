@@ -10,16 +10,14 @@ import {
   FiPhone,
   FiMail,
   FiHome,
-  FiSend,
   FiLogOut,
 } from "react-icons/fi";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 
-const Navbar = ({ language = "english", setLanguage = () => {} }) => {
+const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [loginData, setLoginData] = useState({
@@ -35,80 +33,27 @@ const Navbar = ({ language = "english", setLanguage = () => {} }) => {
   const { cartCount } = useCart();
 
   const translations = {
-    english: {
-      home: "Home",
-      shop: "Shop",
-      about: "About",
-      contact: "Contact",
-      returns: "Returns Policy",
-      login: "Login",
-      logout: "Logout",
-      searchPlaceholder: "Search products...",
-      mobileNumber: "Mobile Number",
-      email: "Email Address",
-      address: "Address",
-      rememberMe: "Remember me",
-      submit: "Submit",
-      loginTitle: "Login / Register",
-      cancel: "Cancel",
-      privacyText: "We respect your privacy. Unsubscribe at any time.",
-      newsletterTitle: "Join Our Newsletter",
-      newsletterDesc:
-        "Subscribe to receive updates on new products, special offers, and traditional cooking tips.",
-      stayUpdated: "Stay Updated",
-      newsletterOffer: "Get exclusive offers and traditional recipes",
-      welcome: "Welcome",
-    },
-    hindi: {
-      home: "होम",
-      shop: "दुकान",
-      about: "हमारे बारे में",
-      contact: "संपर्क करें",
-      returns: "वापसी नीति",
-      login: "लॉग इन",
-      logout: "लॉग आउट",
-      searchPlaceholder: "उत्पाद खोजें...",
-      mobileNumber: "मोबाइल नंबर",
-      email: "ईमेल पता",
-      address: "पता",
-      rememberMe: "मुझे याद रखें",
-      submit: "जमा करें",
-      loginTitle: "लॉगिन / पंजीकरण",
-      cancel: "रद्द करें",
-      privacyText:
-        "हम आपकी गोपनीयता का सम्मान करते हैं। किसी भी समय अनसब्सक्राइब करें।",
-      newsletterTitle: "हमारे न्यूज़लेटर से जुड़ें",
-      newsletterDesc:
-        "नए उत्पादों, विशेष ऑफ़र और पारंपरिक खाना पकाने की युक्तियों के अपडेट प्राप्त करने के लिए सदस्यता लें।",
-      stayUpdated: "अपडेट रहें",
-      newsletterOffer: "विशेष ऑफ़र और पारंपरिक व्यंजनों प्राप्त करें",
-      welcome: "स्वागत है",
-    },
-    marathi: {
-      home: "मुख्यपृष्ठ",
-      shop: "दुकान",
-      about: "आमच्याबद्दल",
-      contact: "संपर्क",
-      returns: "रिटर्न पॉलिसी",
-      login: "लॉगिन",
-      logout: "लॉगआउट",
-      searchPlaceholder: "उत्पाद शोधा...",
-      mobileNumber: "मोबाइल नंबर",
-      email: "ईमेल पत्ता",
-      address: "पत्ता",
-      rememberMe: "मला लक्षात ठेवा",
-      submit: "सबमिट करा",
-      loginTitle: "लॉगिन / नोंदणी",
-      cancel: "रद्द करा",
-      privacyText:
-        "आम्ही तुमच्या गोपनीयतेचा आदर करतो. कोणत्याही वेळी अनसब्सक्राइब करू शकता.",
-      newsletterTitle: "आमच्या न्यूझलेटरमध्ये सामील व्हा",
-      newsletterDesc:
-        "नवीन उत्पादने, विशेष ऑफर आणि पारंपारिक स्वयंपाकाच्या टिप्सच्या अद्यतनांसाठी सदस्यता घ्या.",
-      stayUpdated: "अद्ययावत रहा",
-      newsletterOffer: "विशेष ऑफर आणि पारंपारिक पाककृती मिळवा",
-      welcome: "स्वागत आहे",
-    },
+    home: "Home",
+    shop: "Categories",
+    categories: "Shop",
+    about: "About",
+    contact: "Contact",
+    returns: "Returns Policy",
+    login: "Login",
+    logout: "Logout",
+    searchPlaceholder: "Search products...",
+    mobileNumber: "Mobile Number",
+    email: "Email Address",
+    address: "Address",
+    rememberMe: "Remember me",
+    submit: "Submit",
+    loginTitle: "Login / Register",
+    cancel: "Cancel",
+    welcome: "Welcome",
+    myAccount: "My Account",
+    wishlist: "Wishlist",
+    orders: "Orders",
+    profile: "Profile",
   };
 
   useEffect(() => {
@@ -122,11 +67,12 @@ const Navbar = ({ language = "english", setLanguage = () => {} }) => {
   }, [location]);
 
   const navItems = [
-    { name: translations[language].home, path: "/Home" },
-    { name: translations[language].shop, path: "/shop" },
-    { name: translations[language].about, path: "/about" },
-    { name: translations[language].contact, path: "/contact" },
-    { name: translations[language].returns, path: "/returns-policy" },
+    { name: translations.home, path: "/" },
+    { name: translations.shop, path: "/shop" },
+    { name: translations.categories, path: "/categories" },
+    { name: translations.about, path: "/about" },
+    { name: translations.contact, path: "/contact" },
+    { name: translations.returns, path: "/return-policy" },
   ];
 
   const handleLoginChange = (e) => {
@@ -149,36 +95,13 @@ const Navbar = ({ language = "english", setLanguage = () => {} }) => {
     navigate("/");
     setMobileMenuOpen(false);
   };
-  // inside Navbar component (replace current language handling)
-  const initialLang = () => {
-    // priority: localStorage -> prop -> default 'english'
-    return localStorage.getItem("app_language") || language || "english";
-  };
 
-  const [languageState, setLanguageState] = useState(initialLang);
-
-  // If parent passes a different `language` prop later, sync it
-  useEffect(() => {
-    if (language && language !== languageState) {
-      setLanguageState(language);
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
+      setSearchQuery("");
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [language]);
-
-  // whenever languageState changes, persist and notify parent (if setter provided)
-  useEffect(() => {
-    try {
-      localStorage.setItem("app_language", languageState);
-    } catch (e) {
-      // ignore localStorage errors in private mode
-    }
-    if (typeof setLanguage === "function") {
-      setLanguage(languageState); // optional: keep parent in sync
-    }
-  }, [languageState, setLanguage]);
-
-  const handleLanguageChange = (value) => {
-    setLanguageState(value);
   };
 
   return (
@@ -192,63 +115,75 @@ const Navbar = ({ language = "english", setLanguage = () => {} }) => {
         }`}
       >
         <div className="container mx-auto px-6">
-          <div className="flex justify-between items-center">
+          <div className="flex items-center justify-between">
             {/* Logo */}
             <Link
               to="/"
-              className="text-3xl font-bold bg-gradient-to-r from-amber-600 to-amber-800 bg-clip-text text-transparent tracking-tight"
+              className="text-3xl font-bold bg-gradient-to-r from-amber-600 to-amber-800 bg-clip-text text-transparent tracking-tight hover:scale-105 transition-transform duration-300 flex-shrink-0"
             >
-              Annapurna
+              Sangam Swad
               <span className="text-xs font-normal text-amber-800 ml-2 align-super">
                 ®
               </span>
             </Link>
 
-            {/* Desktop Navigation */}
-            <div className="hidden lg:flex space-x-8">
-              {navItems.map((item) => (
-                <Link
-                  key={item.name}
-                  to={item.path}
-                  className={`relative text-gray-800 hover:text-amber-600 transition-all duration-300 group`}
-                >
-                  {item.name}
-                  <motion.span
-                    initial={{ width: 0 }}
-                    animate={{
-                      width: location.pathname === item.path ? "100%" : 0,
-                    }}
-                    className="absolute bottom-0 left-0 h-px bg-amber-600"
-                  />
-                  <span className="absolute bottom-0 left-0 h-px bg-amber-600 w-0 group-hover:w-full transition-all duration-300"></span>
-                </Link>
-              ))}
+            {/* Navigation Items and Search Bar in one row */}
+            <div className="hidden lg:flex items-center space-x-8 flex-1 justify-center mx-8">
+              {/* Navigation Items */}
+              <div className="flex space-x-8">
+                {navItems.map((item) => (
+                  <Link
+                    key={item.name}
+                    to={item.path}
+                    className={`relative text-gray-800 hover:text-amber-600 transition-all duration-300 group font-medium whitespace-nowrap`}
+                  >
+                    {item.name}
+                    <motion.span
+                      initial={{ width: 0 }}
+                      animate={{
+                        width: location.pathname === item.path ? "100%" : 0,
+                      }}
+                      className="absolute bottom-0 left-0 h-0.5 bg-amber-600"
+                    />
+                    <span className="absolute bottom-0 left-0 h-0.5 bg-amber-600 w-0 group-hover:w-full transition-all duration-300"></span>
+                  </Link>
+                ))}
+              </div>
+
+              {/* Search Bar */}
+              <div className="flex-1 max-w-md">
+                <form onSubmit={handleSearchSubmit} className="w-full">
+                  <div className="relative">
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder={translations.searchPlaceholder}
+                      className="w-full bg-white border-2 border-gray-300 rounded-full py-2 px-6 text-gray-800 placeholder-gray-400 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 transition-all duration-300"
+                    />
+                    <button
+                      type="submit"
+                      className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-amber-500 hover:bg-amber-600 text-white p-1.5 rounded-full transition-all duration-300"
+                    >
+                      <FiSearch className="w-4 h-4" />
+                    </button>
+                  </div>
+                </form>
+              </div>
             </div>
 
             {/* Desktop Actions */}
-            <div className="hidden lg:flex items-center space-x-6">
-              <div className="relative">
-                <select
-                  value={languageState}
-                  onChange={(e) => handleLanguageChange(e.target.value)}
-                  aria-label="Select language"
-                  className="bg-white border border-gray-300 text-gray-800 rounded-full px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+            <div className="hidden lg:flex items-center space-x-6 flex-shrink-0">
+              {/* Wishlist */}
+              <Link to="/wishlist" className="p-2 relative">
+                <motion.div
+                  whileHover={{ scale: 1.1 }}
+                  whileTap={{ scale: 0.95 }}
                 >
-                  <option value="english">English</option>
-                  <option value="hindi">हिंदी</option>
-                  <option value="marathi">मराठी</option>
-                </select>
-              </div>
+                </motion.div>
+              </Link>
 
-              <motion.button
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={() => setSearchOpen(!searchOpen)}
-                className="p-2 relative"
-              >
-                <FiSearch className="w-5 h-5 text-gray-800 hover:text-amber-600 transition" />
-              </motion.button>
-
+              {/* Cart */}
               <Link to="/cart" className="p-2 relative">
                 <motion.div
                   whileHover={{ scale: 1.1 }}
@@ -257,26 +192,53 @@ const Navbar = ({ language = "english", setLanguage = () => {} }) => {
                   <FiShoppingBag className="w-5 h-5 text-gray-800 hover:text-amber-600 transition" />
                   {cartCount > 0 && (
                     <span className="absolute -top-1 -right-1 bg-amber-600 text-xs rounded-full h-5 w-5 flex items-center justify-center font-medium text-white">
-                      {cartCount}
+                      {cartCount > 99 ? "99+" : cartCount}
                     </span>
                   )}
                 </motion.div>
               </Link>
 
+              {/* User Account */}
               {isAuthenticated ? (
                 <div className="flex items-center space-x-4">
-                  <span className="text-amber-700">
-                     {user?.username }
-                  </span>
-                  <motion.button
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    onClick={handleLogout}
-                    className="px-4 py-2 bg-gray-100 text-gray-800 rounded-full hover:bg-gray-200 transition-all flex items-center space-x-2"
-                  >
-                    <FiLogOut className="w-4 h-4" />
-                    <span>{translations[language].logout}</span>
-                  </motion.button>
+                  <div className="relative group">
+                    <button className="flex items-center space-x-2 text-gray-800 hover:text-amber-600 transition">
+                      <FiUser className="w-5 h-5" />
+                      <span className="font-medium">
+                        {user?.username || user?.email?.split('@')[0]}
+                      </span>
+                    </button>
+                    
+                    {/* Dropdown Menu */}
+                    <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-lg shadow-xl border border-gray-200 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50">
+                      <div className="py-2">
+                        <Link 
+                          to="/profile" 
+                          className="block px-4 py-2 text-gray-800 hover:bg-amber-50 hover:text-amber-600 transition"
+                        >
+                          {translations.profile}
+                        </Link>
+                        <Link 
+                          to="/orders" 
+                          className="block px-4 py-2 text-gray-800 hover:bg-amber-50 hover:text-amber-600 transition"
+                        >
+                          {translations.orders}
+                        </Link>
+                        <Link 
+                          to="/wishlist" 
+                          className="block px-4 py-2 text-gray-800 hover:bg-amber-50 hover:text-amber-600 transition"
+                        >
+                          {translations.wishlist}
+                        </Link>
+                        <button
+                          onClick={handleLogout}
+                          className="w-full text-left px-4 py-2 text-gray-800 hover:bg-amber-50 hover:text-amber-600 transition border-t border-gray-100"
+                        >
+                          {translations.logout}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               ) : (
                 <motion.button
@@ -286,7 +248,7 @@ const Navbar = ({ language = "english", setLanguage = () => {} }) => {
                   className="bg-gradient-to-r from-amber-600 to-amber-800 px-6 py-2 rounded-full text-white font-medium shadow-lg hover:shadow-amber-500/30 transition-all flex items-center space-x-2"
                 >
                   <FiUser className="w-4 h-4" />
-                  <span>{translations[language].login}</span>
+                  <span>{translations.login}</span>
                 </motion.button>
               )}
             </div>
@@ -294,7 +256,7 @@ const Navbar = ({ language = "english", setLanguage = () => {} }) => {
             {/* Mobile Menu Button */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden text-gray-800 focus:outline-none"
+              className="lg:hidden text-gray-800 focus:outline-none p-2"
             >
               {mobileMenuOpen ? (
                 <FiX className="w-6 h-6" />
@@ -317,12 +279,33 @@ const Navbar = ({ language = "english", setLanguage = () => {} }) => {
             className="fixed top-20 left-0 right-0 bg-white z-40 lg:hidden shadow-xl border-t border-gray-200"
           >
             <div className="container mx-auto px-6 py-4">
-              <div className="flex flex-col space-y-6">
+              {/* Mobile Search Bar */}
+              <div className="mb-6">
+                <form onSubmit={handleSearchSubmit} className="w-full">
+                  <div className="relative">
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder={translations.searchPlaceholder}
+                      className="w-full bg-white border-2 border-gray-300 rounded-full py-3 px-6 text-gray-800 placeholder-gray-400 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 transition-all duration-300"
+                    />
+                    <button
+                      type="submit"
+                      className="absolute right-3 top-1/2 transform -translate-y-1/2 bg-amber-500 hover:bg-amber-600 text-white p-2 rounded-full transition-all duration-300"
+                    >
+                      <FiSearch className="w-5 h-5" />
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <div className="flex flex-col space-y-4">
                 {navItems.map((item) => (
                   <Link
                     key={item.name}
                     to={item.path}
-                    className={`text-gray-800 hover:text-amber-600 text-lg py-2 border-b border-gray-100 ${
+                    className={`text-gray-800 hover:text-amber-600 text-lg py-3 border-b border-gray-100 transition ${
                       location.pathname === item.path
                         ? "text-amber-600 font-medium"
                         : ""
@@ -331,40 +314,47 @@ const Navbar = ({ language = "english", setLanguage = () => {} }) => {
                     {item.name}
                   </Link>
                 ))}
-                <div className="pt-4">
-                  <select
-                    value={language}
-                    onChange={(e) => setLanguage(e.target.value)}
-                    className="w-full bg-white border border-gray-300 text-gray-800 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
-                  >
-                    <option value="english">English</option>
-                    <option value="hindi">हिंदी</option>
-                    <option value="marathi">मराठी</option>
-                  </select>
-                </div>
-                <div className="flex items-center space-x-4 pt-4">
-                  <button className="p-2" onClick={() => setSearchOpen(true)}>
-                    <FiSearch className="w-5 h-5 text-gray-800 hover:text-amber-600 transition" />
-                  </button>
-                  <Link to="/cart" className="p-2 relative">
-                    <FiShoppingBag className="w-5 h-5 text-gray-800 hover:text-amber-600 transition" />
-                    {cartCount > 0 && (
-                      <span className="absolute -top-1 -right-1 bg-amber-600 text-xs rounded-full h-5 w-5 flex items-center justify-center font-medium text-white">
-                        {cartCount}
-                      </span>
-                    )}
-                  </Link>
+
+                {/* Mobile Actions */}
+                <div className="flex items-center justify-between pt-4 border-t border-gray-200">
+                  <div className="flex space-x-4">
+                    <Link 
+                      to="/wishlist" 
+                      className="p-3 bg-gray-100 rounded-full hover:bg-amber-100 transition"
+                    >
+                    </Link>
+                    <Link 
+                      to="/cart" 
+                      className="p-3 bg-gray-100 rounded-full hover:bg-amber-100 transition relative"
+                    >
+                      <FiShoppingBag className="w-5 h-5 text-gray-800" />
+                      {cartCount > 0 && (
+                        <span className="absolute -top-1 -right-1 bg-amber-600 text-xs rounded-full h-5 w-5 flex items-center justify-center font-medium text-white">
+                          {cartCount}
+                        </span>
+                      )}
+                    </Link>
+                  </div>
+                  
                   {isAuthenticated ? (
-                    <div className="flex items-center space-x-4">
-                      <span className="text-amber-700 text-sm">
-                        {translations[language].welcome}, {user?.name || user?.email || user?.mobile}
+                    <div className="flex flex-col space-y-3">
+                      <span className="text-amber-700 text-sm font-medium">
+                        {translations.welcome}, {user?.username || user?.email?.split('@')[0]}
                       </span>
-                      <button
-                        onClick={handleLogout}
-                        className="px-4 py-2 bg-gray-100 text-gray-800 rounded-full hover:bg-gray-200 text-sm"
-                      >
-                        {translations[language].logout}
-                      </button>
+                      <div className="flex space-x-2">
+                        <Link
+                          to="/profile"
+                          className="px-4 py-2 bg-gray-100 text-gray-800 rounded-full hover:bg-gray-200 text-sm"
+                        >
+                          {translations.profile}
+                        </Link>
+                        <button
+                          onClick={handleLogout}
+                          className="px-4 py-2 bg-gray-100 text-gray-800 rounded-full hover:bg-gray-200 text-sm"
+                        >
+                          {translations.logout}
+                        </button>
+                      </div>
                     </div>
                   ) : (
                     <button
@@ -372,43 +362,12 @@ const Navbar = ({ language = "english", setLanguage = () => {} }) => {
                         setMobileMenuOpen(false);
                         navigate("/login");
                       }}
-                      className="bg-gradient-to-r from-amber-600 to-amber-800 px-6 py-2 rounded-full text-white font-medium text-sm"
+                      className="bg-gradient-to-r from-amber-600 to-amber-800 px-6 py-3 rounded-full text-white font-medium text-sm"
                     >
-                      {translations[language].login}
+                      {translations.login}
                     </button>
                   )}
                 </div>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Search Bar */}
-      <AnimatePresence>
-        {searchOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.3 }}
-            className="fixed top-20 left-0 right-0 bg-white z-40 shadow-xl border-t border-gray-200"
-          >
-            <div className="container mx-auto px-6 py-4">
-              <div className="relative max-w-2xl mx-auto">
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={translations[language].searchPlaceholder}
-                  className="w-full bg-white border border-gray-300 rounded-full py-3 px-5 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
-                />
-                <button
-                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-amber-600"
-                  onClick={() => setSearchOpen(false)}
-                >
-                  <FiSearch className="w-5 h-5" />
-                </button>
               </div>
             </div>
           </motion.div>
@@ -428,7 +387,7 @@ const Navbar = ({ language = "english", setLanguage = () => {} }) => {
             >
               <div className="bg-amber-600 p-6 text-white">
                 <h2 className="text-2xl font-bold">
-                  {translations[language].loginTitle}
+                  {translations.loginTitle}
                 </h2>
               </div>
 
@@ -443,7 +402,7 @@ const Navbar = ({ language = "english", setLanguage = () => {} }) => {
                       name="mobile"
                       value={loginData.mobile}
                       onChange={handleLoginChange}
-                      placeholder={translations[language].mobileNumber}
+                      placeholder={translations.mobileNumber}
                       className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
                       required
                     />
@@ -458,7 +417,7 @@ const Navbar = ({ language = "english", setLanguage = () => {} }) => {
                       name="email"
                       value={loginData.email}
                       onChange={handleLoginChange}
-                      placeholder={translations[language].email}
+                      placeholder={translations.email}
                       className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
                       required
                     />
@@ -473,7 +432,7 @@ const Navbar = ({ language = "english", setLanguage = () => {} }) => {
                       name="address"
                       value={loginData.address}
                       onChange={handleLoginChange}
-                      placeholder={translations[language].address}
+                      placeholder={translations.address}
                       className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
                       required
                     />
@@ -492,7 +451,7 @@ const Navbar = ({ language = "english", setLanguage = () => {} }) => {
                       htmlFor="remember"
                       className="ml-2 block text-sm text-gray-700"
                     >
-                      {translations[language].rememberMe}
+                      {translations.rememberMe}
                     </label>
                   </div>
                 </div>
@@ -501,15 +460,15 @@ const Navbar = ({ language = "english", setLanguage = () => {} }) => {
                   <button
                     type="button"
                     onClick={() => setLoginModalOpen(false)}
-                    className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
+                    className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition"
                   >
-                    {translations[language].cancel}
+                    {translations.cancel}
                   </button>
                   <button
                     type="submit"
-                    className="px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
+                    className="px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 transition"
                   >
-                    {translations[language].submit}
+                    {translations.submit}
                   </button>
                 </div>
               </form>

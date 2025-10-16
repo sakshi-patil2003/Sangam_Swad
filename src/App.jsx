@@ -21,6 +21,8 @@ import FloatingCartButton from "./components/FloatingCartButton";
 import CartPage from "./pages/CartPage";
 import Checkout from "./pages/Checkout";
 import Login from "./components/Login";
+import Categories from "./pages/Categories";
+import FAQ from './components/Faq'
 
 // --- Protected Route ---
 const ProtectedRoute = ({ children }) => {
@@ -68,11 +70,13 @@ function App() {
               <Route path="/" element={<Home />} />
               <Route path="/home" element={<Home />} />
               <Route path="/shop" element={<Shop language={language} />} />
+              <Route path="/categories" element={<Categories />} /> {/* Add this line */}
               <Route path="/category/:categoryId" element={<Category />} />
               <Route path="/product/:productId" element={<ProductDetail />} />
               <Route path="/about" element={<About />} />
               <Route path="/contact" element={<Contact />} />
-              <Route path="/returns-policy" element={<ReturnsPolicy />} />
+              <Route path="/return-policy" element={<ReturnsPolicy />} />
+              <Route path="/faq" element={<FAQ />} /> {/* Add this line */}
 
               <Route
                 path="/cart"

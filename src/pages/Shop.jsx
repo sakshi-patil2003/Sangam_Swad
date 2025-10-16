@@ -87,76 +87,37 @@ const Shop = ({ language }) => {
   };
 
   const translations = {
-    english: {
-      searchPlaceholder: "Search our traditional snacks...",
-      featured: "Featured",
-      priceAsc: "Price: Low to High",
-      priceDesc: "Price: High to Low",
-      rating: "Highest Rated",
-      categories: "Categories",
-      priceRange: "Price Range",
-      customerFavorites: "Customer Favorites",
-      noProducts: "No products found",
-      noProductsDesc:
-        "We couldn't find any products matching your criteria. Try adjusting your filters.",
-      resetFilters: "Reset Filters",
-      filters: "Filters",
-      applyFilters: "Apply Filters",
-      min: "Min",
-      max: "Max",
-    },
-    hindi: {
-      searchPlaceholder: "हमारे पारंपरिक नाश्ते खोजें...",
-      featured: "फीचर्ड",
-      priceAsc: "कीमत: कम से उच्च",
-      priceDesc: "कीमत: उच्च से कम",
-      rating: "उच्चतम रेटेड",
-      categories: "श्रेणियाँ",
-      priceRange: "मूल्य सीमा",
-      customerFavorites: "ग्राहक पसंदीदा",
-      noProducts: "कोई उत्पाद नहीं मिला",
-      noProductsDesc:
-        "हमें आपकी कसौटी से मेल खाने वाला कोई उत्पाद नहीं मिला। अपने फ़िल्टर समायोजित करने का प्रयास करें।",
-      resetFilters: "फ़िल्टर रीसेट करें",
-      filters: "फिल्टर",
-      applyFilters: "फ़िल्टर लागू करें",
-      min: "न्यूनतम",
-      max: "अधिकतम",
-    },
-    marathi: {
-      searchPlaceholder: "आमचे पारंपरिक नाश्ते शोधा...",
-      featured: "फीचर्ड",
-      priceAsc: "किंमत: कमी ते जास्त",
-      priceDesc: "किंमत: जास्त ते कमी",
-      rating: "सर्वोच्च रेटिंग",
-      categories: "श्रेण्या",
-      priceRange: "किंमत श्रेणी",
-      customerFavorites: "ग्राहक आवडी",
-      noProducts: "उत्पादने आढळली नाहीत",
-      noProductsDesc:
-        "आपल्या निकषांशी जुळणारी कोणतीही उत्पादने आम्हाला सापडली नाहीत. आपले फिल्टर समायोजित करण्याचा प्रयत्न करा.",
-      resetFilters: "फिल्टर रीसेट करा",
-      filters: "फिल्टर",
-      applyFilters: "फिल्टर लागू करा",
-      min: "किमान",
-      max: "कमाल",
-    },
+    searchPlaceholder: "Search our traditional snacks...",
+    featured: "Featured",
+    priceAsc: "Price: Low to High",
+    priceDesc: "Price: High to Low",
+    rating: "Highest Rated",
+    categories: "Categories",
+    priceRange: "Price Range",
+    customerFavorites: "Customer Favorites",
+    noProducts: "No products found",
+    noProductsDesc: "We couldn't find any products matching your criteria. Try adjusting your filters.",
+    resetFilters: "Reset Filters",
+    filters: "Filters",
+    applyFilters: "Apply Filters",
+    min: "Min",
+    max: "Max",
   };
 
   const sortOptions = [
-    { value: "featured", label: translations[language].featured },
-    { value: "price-asc", label: translations[language].priceAsc },
-    { value: "price-desc", label: translations[language].priceDesc },
-    { value: "rating", label: translations[language].rating },
+    { value: "featured", label: translations.featured },
+    { value: "price-asc", label: translations.priceAsc },
+    { value: "price-desc", label: translations.priceDesc },
+    { value: "rating", label: translations.rating },
   ];
 
   const filteredProducts = allProducts
     .filter((product) => {
       const matchesSearch =
-        product.name[language]
+        product.name.english
           .toLowerCase()
           .includes(searchTerm.toLowerCase()) ||
-        product.description[language]
+        product.description.english
           .toLowerCase()
           .includes(searchTerm.toLowerCase());
       const matchesCategory =
@@ -200,22 +161,28 @@ const Shop = ({ language }) => {
           />
           <div className="absolute inset-0 bg-gradient-to-t from-amber-900/30 to-amber-900/10" />
           <div className="relative h-full flex flex-col items-center justify-center text-center px-4">
-            <motion.h1
+            <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8 }}
-              className="text-5xl font-serif font-bold text-white mb-4 drop-shadow-lg"
+              className="text-center"
             >
-              Annapurna Shop
-            </motion.h1>
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.2 }}
-              className="text-xl text-amber-100 max-w-2xl mx-auto drop-shadow-md"
-            >
-              Generations of tradition in every bite
-            </motion.p>
+              <h1 className="text-6xl md:text-7xl font-serif font-bold text-white mb-4 drop-shadow-lg bg-gradient-to-r from-amber-300 to-amber-100 bg-clip-text text-transparent">
+                Sangam Swad
+              </h1>
+              <div className="w-32 h-1 bg-gradient-to-r from-amber-400 to-amber-200 mx-auto mb-4 rounded-full"></div>
+              <p className="text-2xl md:text-3xl font-light text-amber-100 mb-2 drop-shadow-md">
+                Authentic Shop
+              </p>
+              <motion.p
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: 0.3 }}
+                className="text-lg text-amber-100 max-w-2xl mx-auto drop-shadow-md italic"
+              >
+                Where Tradition Meets Taste
+              </motion.p>
+            </motion.div>
           </div>
         </div>
 
@@ -241,7 +208,7 @@ const Shop = ({ language }) => {
                 </div>
                 <input
                   type="text"
-                  placeholder={translations[language].searchPlaceholder}
+                  placeholder={translations.searchPlaceholder}
                   className="block w-full pl-12 pr-4 py-3 border border-amber-200 rounded-lg leading-5 bg-white placeholder-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 text-amber-800 transition-all duration-200"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
@@ -254,7 +221,7 @@ const Shop = ({ language }) => {
                   className="lg:hidden flex items-center space-x-2 px-4 py-2.5 bg-amber-100 hover:bg-amber-200 text-amber-800 rounded-lg transition-colors duration-200"
                 >
                   <FiFilter className="text-lg" />
-                  <span>{translations[language].filters}</span>
+                  <span>{translations.filters}</span>
                 </button>
 
                 <div className="relative">
@@ -326,7 +293,7 @@ const Shop = ({ language }) => {
               <div className="sticky top-6 space-y-8">
                 <div className="bg-white rounded-xl shadow-md p-6">
                   <h3 className="text-lg font-serif font-medium text-amber-900 mb-4 pb-2 border-b border-amber-100">
-                    {translations[language].categories}
+                    {translations.categories}
                   </h3>
                   <div className="space-y-3">
                     {categories.map((category) => (
@@ -350,7 +317,7 @@ const Shop = ({ language }) => {
 
                 <div className="bg-white rounded-xl shadow-md p-6">
                   <h3 className="text-lg font-serif font-medium text-amber-900 mb-4 pb-2 border-b border-amber-100">
-                    {translations[language].priceRange}
+                    {translations.priceRange}
                   </h3>
                   <div className="space-y-4">
                     <div className="flex justify-between text-sm text-amber-700">
@@ -371,15 +338,15 @@ const Shop = ({ language }) => {
                       className="w-full h-1.5 bg-amber-200 rounded-full appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-amber-600"
                     />
                     <div className="flex justify-between text-xs text-amber-600">
-                      <span>{translations[language].min}</span>
-                      <span>{translations[language].max}</span>
+                      <span>{translations.min}</span>
+                      <span>{translations.max}</span>
                     </div>
                   </div>
                 </div>
 
                 <div className="bg-white rounded-xl shadow-md p-6">
                   <h3 className="text-lg font-serif font-medium text-amber-900 mb-4 pb-2 border-b border-amber-100">
-                    {translations[language].customerFavorites}
+                    {translations.customerFavorites}
                   </h3>
                   <div className="space-y-4">
                     {allProducts
@@ -392,8 +359,8 @@ const Shop = ({ language }) => {
                         >
                           <div className="w-16 h-16 rounded-lg overflow-hidden border border-amber-100">
                             <img
-                              src={product.image_url}
-                              alt={product.name[language]}
+                              src={product.image}
+                              alt={product.name.english}
                               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                               onError={(e) => {
                                 e.target.src = "/products/placeholder.jpg";
@@ -402,7 +369,7 @@ const Shop = ({ language }) => {
                           </div>
                           <div>
                             <h4 className="text-sm font-medium text-amber-900 group-hover:text-amber-700 transition-colors">
-                              {product.name[language]}
+                              {product.name.english}
                             </h4>
                             <div className="flex items-center mt-1">
                               {[...Array(5)].map((_, i) => (
@@ -451,17 +418,17 @@ const Shop = ({ language }) => {
                           product={{
                             ...product,
                             productId: product.numericId,
-                            name: product.name[language],
-                            description: product.description[language],
-                            image: product.image, // ✅ fix
+                            name: product.name.english,
+                            description: product.description.english,
+                            image: product.image,
                           }}
                           onAddToCart={() =>
                             addToCart({
                               productId: product.numericId,
-                              name: product.name[language],
+                              name: product.name.english,
                               price: product.price,
                               quantity: 1,
-                              image: product.image, // ✅ fix
+                              image: product.image,
                             })
                           }
                         />
@@ -480,10 +447,10 @@ const Shop = ({ language }) => {
                       <FiSearch className="text-amber-500 text-3xl" />
                     </div>
                     <h3 className="text-xl font-serif font-medium text-amber-900 mb-2">
-                      {translations[language].noProducts}
+                      {translations.noProducts}
                     </h3>
                     <p className="text-amber-700 mb-6">
-                      {translations[language].noProductsDesc}
+                      {translations.noProductsDesc}
                     </p>
                     <button
                       onClick={() => {
@@ -497,7 +464,7 @@ const Shop = ({ language }) => {
                       }}
                       className="px-6 py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg transition-colors duration-200"
                     >
-                      {translations[language].resetFilters}
+                      {translations.resetFilters}
                     </button>
                   </div>
                 </motion.div>
@@ -529,7 +496,7 @@ const Shop = ({ language }) => {
               <div className="p-6">
                 <div className="flex items-center justify-between mb-6">
                   <h2 className="text-xl font-serif font-medium text-amber-900">
-                    {translations[language].filters}
+                    {translations.filters}
                   </h2>
                   <button
                     onClick={() => setMobileFiltersOpen(false)}
@@ -542,7 +509,7 @@ const Shop = ({ language }) => {
                 <div className="space-y-8">
                   <div>
                     <h3 className="text-lg font-medium text-amber-900 mb-4 pb-2 border-b border-amber-100">
-                      {translations[language].categories}
+                      {translations.categories}
                     </h3>
                     <div className="space-y-3">
                       {categories.map((category) => (
@@ -567,7 +534,7 @@ const Shop = ({ language }) => {
 
                   <div>
                     <h3 className="text-lg font-medium text-amber-900 mb-4 pb-2 border-b border-amber-100">
-                      {translations[language].priceRange}
+                      {translations.priceRange}
                     </h3>
                     <div className="space-y-4">
                       <div className="flex justify-between text-sm text-amber-700">
@@ -588,8 +555,8 @@ const Shop = ({ language }) => {
                         className="w-full h-1.5 bg-amber-200 rounded-full appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-amber-600"
                       />
                       <div className="flex justify-between text-xs text-amber-600">
-                        <span>{translations[language].min}</span>
-                        <span>{translations[language].max}</span>
+                        <span>{translations.min}</span>
+                        <span>{translations.max}</span>
                       </div>
                     </div>
                   </div>
@@ -598,7 +565,7 @@ const Shop = ({ language }) => {
                     onClick={() => setMobileFiltersOpen(false)}
                     className="w-full py-3 bg-amber-600 hover:bg-amber-700 text-white rounded-lg font-medium transition-colors duration-200"
                   >
-                    {translations[language].applyFilters}
+                    {translations.applyFilters}
                   </button>
                 </div>
               </div>
